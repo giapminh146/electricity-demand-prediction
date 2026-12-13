@@ -1,0 +1,51 @@
+% ---------------------------------------------------------------
+% Cover page
+% ---------------------------------------------------------------
+\begin{titlepage}
+  % Page border
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=0.8pt]
+      ([xshift=1.5cm, yshift=-1.5cm]current page.north west)
+      rectangle
+      ([xshift=-1.5cm, yshift=1.5cm]current page.south east);
+  \end{tikzpicture}
+
+  \centering
+  \vspace*{-0.5cm}
+
+  {\large \bfseries HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY\par}
+  \vspace{0.5cm}
+  {\large \bfseries School of Information and Communication Technology\par}
+  \vspace{1.2cm}
+
+  % Logo
+  \IfFileExists{figures/hust_logo.jpg}{%
+    \includegraphics[width=0.28\textwidth]{hust_logo.jpg}%
+  }{%
+    \fbox{\parbox[c][4cm][c]{4cm}{\centering\textcolor{gray}{Put logo at\\\texttt{figures/hust\_logo.jpg}}}}%
+  }
+  \vspace{1.5cm}
+
+  % Course
+  {\LARGE Introduction to Data Science\par}
+  \vspace{1cm}
+
+  % Report type and project title
+  {\LARGE Final Project Report\par}
+  \vspace{0.5cm}
+  {\LARGE \textbf{Electricity Demand Forecasting}\par}
+  \vspace{1cm}
+
+  % Members
+  {\large\bfseries Group Members\par}
+  \vspace{0.6cm}
+  {\bfseries
+  \begin{tabular}{@{}p{6.5cm}l@{}}
+    Giáp Đỗ Anh Minh & 20262114M \\[4pt]
+    Bùi Việt Cường & 20262345M \\[4pt]
+    Nguyễn Thảo Hậu & 20262115M \\[4pt]
+    Lê Thị Mỹ Tiến & 20262363M \\[4pt]
+  \end{tabular}\par}
+
+  \vfill
+\end{titlepage}

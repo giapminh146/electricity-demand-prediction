@@ -1,0 +1,26 @@
+% =====================================================================
+% Chapter 6 - Conclusion and Future Work
+% Owner: <name>  (write after Chapter 5 is filled)
+% =====================================================================
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+\section{Conclusion}
+
+In this project we built a complete pipeline to forecast New York City's hourly electricity demand one day ahead: we crawled demand from the EIA API and weather from the Open-Meteo API, cleaned the data, built 38 features from past demand, the calendar and the weather, and compared two naive baselines with models of increasing complexity: linear regression, Ridge regression, Random Forest and LightGBM.
+
+\todo{RQ1: best model and its test MAE / MAPE, and its improvement over the same-hour-last-week baseline (\cref{tab:test_results}).}
+
+\todo{RQ2: which feature group contributes most, from \cref{tab:ablation} and \cref{tab:shap_top}.}
+
+\todo{One sentence on where the model still struggles (\cref{sec:error_analysis}).}
+
+\section{Future Work}
+
+\begin{itemize}
+  \item Evaluate with archived day-ahead weather forecasts instead of observed weather, for example from Open-Meteo's Previous Runs API, to measure accuracy under realistic conditions.
+  \item Extend the holiday calendar with New York State holidays and other low-demand days.
+  \item Use weather from more locations, or weight locations by where demand is concentrated.
+  \item Compare with time-series and deep learning models such as SARIMAX, Prophet or LSTM.
+  \item Produce prediction intervals in addition to point forecasts, to quantify uncertainty during peaks.
+\end{itemize}

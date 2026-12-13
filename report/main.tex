@@ -1,0 +1,94 @@
+\documentclass[12pt,a4paper]{report}
+
+% ---------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}   % T5 = Vietnamese encoding (needs texlive-lang-other)
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+\usepackage{setspace}
+\onehalfspacing
+
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------
+% Helper macros
+% ---------------------------------------------------------------
+% Gray italic note for text still to be written
+\newcommand{\todo}[1]{\textcolor{gray}{\textit{[TODO: #1]}}}
+% Empty cell in result tables
+\newcommand{\tbd}{\textcolor{gray}{--}}
+
+% \fig{file}{caption}{label}{width}
+% Shows the figure if figures/<file> exists, otherwise a framed placeholder box.
+\newcommand{\fig}[4]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=#4\textwidth]{#1}%
+    }{%
+      \fbox{\parbox[c][0.35\textwidth][c]{#4\textwidth}{\centering
+        \textcolor{gray}{Figure placeholder:\\ \texttt{figures/\detokenize{#1}}}}}%
+    }
+    \caption{#2}
+    \label{#3}
+  \end{figure}%
+}
+
+% ---------------------------------------------------------------
+% Toggle: show the experiment checklist (turn off before submitting)
+% ---------------------------------------------------------------
+\newif\ifshowplan
+\showplantrue
+% \showplanfalse
+
+\begin{document}
+
+\input{sections/00_cover}
+
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/01_introduction}
+\input{sections/02_data}
+\input{sections/03_eda}
+\input{sections/04_modeling}
+\input{sections/05_results}
+\input{sections/06_conclusion}
+
+\renewcommand{\bibname}{References}
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix_a_features}
+\input{sections/appendix_b_team}
+
+\ifshowplan
+  \input{sections/zz_experiment_checklist}
+\fi
+
+\end{document}

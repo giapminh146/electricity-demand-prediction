@@ -1,0 +1,23 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Data sources.\relax }}{3}{table.caption.4}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Cleaning log: number of hours affected by each rule.\relax }}{5}{table.caption.6}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Feature groups (full list in \cref {app:features}).\relax }}{6}{table.caption.7}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Chronological train / validation / test split (dates in New York local time).\relax }}{7}{table.caption.8}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Target (demand, MWh) per split.\relax }}{8}{table.caption.10}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces EDA insights and their implications for modelling.\relax }}{11}{table.caption.15}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Selected hyperparameters (lowest validation MAE).\relax }}{14}{table.caption.21}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Validation results with the selected hyperparameters (Experiment E1).\relax }}{15}{table.caption.22}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Test results, 2025-01-01 to 2026-11-28, imputed hours excluded (Experiment E2). Best value per column in bold.\relax }}{15}{table.caption.23}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by season (Experiment E3).\relax }}{16}{table.caption.25}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Test MAE (MWh) of the best model under difficult conditions (Experiment E3).\relax }}{16}{table.caption.26}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Feature-group ablation on the best model with the same hyperparameters, test set (Experiment E4).\relax }}{17}{table.caption.28}%
+\contentsline {table}{\numberline {5.6}{\ignorespaces Top 15 features by mean absolute SHAP value\nobreakspace {}\citep {shap} (Experiment E5).\relax }}{18}{table.caption.30}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces All 38 input features. Column names as in \texttt {nyc\_model\_dataset.csv}.\relax }}{21}{table.A.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Contribution of each member.\relax }}{23}{table.caption.33}%

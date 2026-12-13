@@ -1,0 +1,67 @@
+% =====================================================================
+% Chapter 3 - Exploratory Data Analysis
+% Owner: <name>
+% Use train.csv ONLY. Each section: 1 figure + a short paragraph saying
+% what the figure shows and why it matters for modelling.
+% Figures go in figures/ with the names used below (or change them).
+% =====================================================================
+\chapter{Exploratory Data Analysis (Training Set)}
+\label{ch:eda}
+
+All analyses in this chapter use the training set only (\cref{tab:split}), so that no information from the validation or test periods influences our modelling choices.
+
+\section{Temporal Demand Patterns}
+\label{sec:eda_temporal}
+\todo{Long-term level and seasonality (summer peaks), the COVID-19 dip in 2020, daily cycle, weekday vs.\ weekend, holidays.}
+
+\fig{demand_timeseries.png}{Daily mean demand over the training period.}{fig:demand_ts}{0.95}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \IfFileExists{figures/hour_weekday_heatmap.png}{\includegraphics[width=\textwidth]{hour_weekday_heatmap.png}}{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\textcolor{gray}{hour\_weekday\_heatmap.png}}}}
+    \caption{Mean demand by hour and day of week.}
+    \label{fig:heatmap}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \IfFileExists{figures/daily_profile_season.png}{\includegraphics[width=\textwidth]{daily_profile_season.png}}{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\textcolor{gray}{daily\_profile\_season.png}}}}
+    \caption{Mean daily profile by season.}
+    \label{fig:daily_profile}
+  \end{subfigure}
+  \caption{Daily and weekly demand patterns.}
+  \label{fig:patterns}
+\end{figure}
+
+\section{Weather--Demand Relationship}
+\label{sec:eda_weather}
+\todo{Temperature vs.\ demand (U-shape, minimum near 18\,$^\circ$C), correlation by season, effect of humidity, response delay.}
+
+\fig{temp_vs_demand.png}{Temperature versus demand in the training set.}{fig:temp_demand}{0.7}
+
+\section{Feature--Target Correlation Analysis}
+\label{sec:eda_corr}
+\todo{Correlation of each of the 38 features with demand; which lags and weather features are most related.}
+
+\fig{feature_correlation.png}{Correlation of each feature with demand (training set).}{fig:feat_corr}{0.85}
+
+\section{Summary of Insights}
+\label{sec:eda_summary}
+\todo{One sentence per insight, then the table.}
+
+\begin{table}[H]
+  \centering
+  \caption{EDA insights and their implications for modelling.}
+  \label{tab:eda_insights}
+  \begin{tabularx}{\textwidth}{X X}
+    \toprule
+    \textbf{Insight} & \textbf{Implication for modelling} \\
+    \midrule
+    \todo{insight 1} & \todo{implication 1} \\
+    \todo{insight 2} & \todo{implication 2} \\
+    \todo{insight 3} & \todo{implication 3} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

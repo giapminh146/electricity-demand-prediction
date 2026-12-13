@@ -1,0 +1,39 @@
+\begin{thebibliography}{5}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Breiman(2001)]{randomforest}
+Leo Breiman.
+\newblock Random forests.
+\newblock \emph{Machine Learning}, 45\penalty0 (1):\penalty0 5--32, 2001.
+
+\bibitem[Ke et~al.(2017)Ke, Meng, Finley, Wang, Chen, Ma, Ye, and
+  Liu]{lightgbm}
+Guolin Ke, Qi~Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei
+  Ye, and Tie-Yan Liu.
+\newblock {LightGBM}: A highly efficient gradient boosting decision tree.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~30, 2017.
+
+\bibitem[Lundberg and Lee(2017)]{shap}
+Scott~M. Lundberg and Su-In Lee.
+\newblock A unified approach to interpreting model predictions.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~30, 2017.
+
+\bibitem[{Open-Meteo}()]{openmeteo}
+{Open-Meteo}.
+\newblock Historical weather {API}.
+\newblock \url{https://open-meteo.com/en/docs/historical-weather-api}.
+\newblock Accessed: 2026-11-28.
+
+\bibitem[{U.S. Energy Information Administration}()]{eia_api}
+{U.S. Energy Information Administration}.
+\newblock {EIA} open data {API} v2: Hourly electric grid monitor.
+\newblock \url{https://www.eia.gov/opendata/}.
+\newblock Accessed: 2026-11-28.
+
+\end{thebibliography}

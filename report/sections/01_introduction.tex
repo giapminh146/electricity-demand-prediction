@@ -1,0 +1,49 @@
+% =====================================================================
+% Chapter 1 - Introduction
+% Owner: <name>
+% Already written: everything below. Owner: polish wording, add 1-2
+% citations to 1.1 if you have them, and update RQ numbers if needed.
+% =====================================================================
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Background and Motivation}
+\label{sec:background}
+
+Electricity cannot be stored cheaply at large scale, so the amount produced must match the amount consumed at every moment.
+Grid operators therefore need to know in advance how much electricity will be used, typically one day ahead, to schedule power plants, buy energy on the day-ahead market and prepare for peak hours.
+Errors are costly: under-forecasting risks shortages during peaks, while over-forecasting wastes generation capacity and money.
+
+New York City is a good case study for this problem.
+It is one of the largest and densest electricity loads in the United States, its demand follows strong human routines (office hours, weekends, holidays), and it is highly sensitive to weather: air-conditioning drives summer peaks and heating raises demand in winter.
+In addition, hourly demand for the city (NYISO Zone J) and historical hourly weather are both available from public APIs, which allows us to build the complete data science pipeline, from data collection to model evaluation, on real data.
+
+\section{Problem Statement}
+\label{sec:problem}
+
+We forecast the hourly electricity demand of New York City one day ahead.
+Each sample is one hour $t$, and the target $y_t$ is the demand of NYISO Zone J at hour $t$, in megawatt-hours (MWh), as reported to the U.S.\ Energy Information Administration~\citep{eia_api}.
+A model learns a function
+\begin{equation}
+  \hat{y}_t = f(\mathbf{x}_t),
+  \label{eq:problem}
+\end{equation}
+where $\mathbf{x}_t$ is a vector of input features built from past demand, the calendar and weather.
+Because the forecast is made one day in advance, every feature in $\mathbf{x}_t$ must be available 24 hours before hour $t$ (\cref{sec:availability}).
+
+The project covers the full pipeline: crawling raw data from two public APIs, cleaning and processing, feature engineering, exploratory data analysis, model training and evaluation.
+Deployment and monitoring are out of scope.
+
+\section{Research Questions}
+\label{sec:rq}
+
+\begin{enumerate}
+  \item[\textbf{RQ1.}] How accurately can past demand, calendar patterns and weather predict NYC's hourly electricity demand one day ahead, compared with simple naive forecasts?
+  \item[\textbf{RQ2.}] Which group of features (past demand, calendar or weather) contributes most to forecast accuracy?
+\end{enumerate}
+
+The rest of this report is organized as follows.
+\Cref{ch:data} describes how the data was collected, cleaned and turned into features.
+\Cref{ch:eda} explores the training data.
+\Cref{ch:modeling} presents the models and the evaluation method, and \cref{ch:results} reports and discusses the results.
+\Cref{ch:conclusion} concludes the report.

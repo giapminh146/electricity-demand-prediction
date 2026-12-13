@@ -1,0 +1,145 @@
+% =====================================================================
+% Chapter 5 - Results and Discussion
+% Owner: <name>
+% Which experiment fills which table: see the checklist at the end of
+% the PDF (sections/zz_experiment_checklist.tex).
+% Under every table/figure: 2-4 sentences on what it shows and why.
+% =====================================================================
+\chapter{Results and Discussion}
+\label{ch:results}
+
+\section{Model Performance Comparison}
+\label{sec:comparison}
+\todo{Compare models step by step: baselines $\rightarrow$ linear regression $\rightarrow$ Ridge (does regularization help?) $\rightarrow$ Random Forest and LightGBM (do non-linear models help?).}
+
+\begin{table}[H]
+  \centering
+  \caption{Validation results with the selected hyperparameters (Experiment E1).}
+  \label{tab:val_results}
+  \begin{tabular}{l r r r}
+    \toprule
+    \textbf{Model} & \textbf{MAE (MWh)} & \textbf{RMSE (MWh)} & \textbf{MAPE (\%)} \\
+    \midrule
+    Same hour yesterday & \tbd & \tbd & \tbd \\
+    Same hour last week & \tbd & \tbd & \tbd \\
+    Linear regression   & \tbd & \tbd & \tbd \\
+    Ridge               & \tbd & \tbd & \tbd \\
+    Random Forest       & \tbd & \tbd & \tbd \\
+    LightGBM            & \tbd & \tbd & \tbd \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Test results, 2025-01-01 to 2026-11-28, imputed hours excluded (Experiment E2). Best value per column in bold.}
+  \label{tab:test_results}
+  \begin{tabular}{l r r r r r r}
+    \toprule
+    \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE (\%)} & \textbf{ME} & \textbf{Skill} & \textbf{Peak MAE} \\
+    \midrule
+    Same hour yesterday & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    Same hour last week & \tbd & \tbd & \tbd & \tbd & 0.000 & \tbd \\
+    Linear regression   & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    Ridge               & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    Random Forest       & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    LightGBM            & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize MAE, RMSE, ME and Peak MAE in MWh. Skill is relative to \emph{same hour last week}.
+\end{table}
+
+\fig{forecast_examples.png}{Predicted vs.\ actual demand for a normal week, a heatwave week and a holiday week (test set).}{fig:forecast_examples}{0.95}
+
+\section{Key Findings and Error Analysis}
+\label{sec:error_analysis}
+\todo{When and where the models fail: seasons, hours, peaks, extreme temperatures, holidays. Is the best model better in most months?}
+
+\begin{table}[H]
+  \centering
+  \caption{Test MAE (MWh) by season (Experiment E3).}
+  \label{tab:mae_season}
+  \begin{tabular}{l r r r r}
+    \toprule
+    \textbf{Model} & \textbf{Winter} & \textbf{Spring} & \textbf{Summer} & \textbf{Autumn} \\
+    \midrule
+    Same hour last week & \tbd & \tbd & \tbd & \tbd \\
+    Linear regression   & \tbd & \tbd & \tbd & \tbd \\
+    Ridge               & \tbd & \tbd & \tbd & \tbd \\
+    Random Forest       & \tbd & \tbd & \tbd & \tbd \\
+    LightGBM            & \tbd & \tbd & \tbd & \tbd \\
+    \midrule
+    \multicolumn{5}{l}{Test months in which the best model has the lowest MAE: \tbd{} / 23} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Test MAE (MWh) of the best model under difficult conditions (Experiment E3).}
+  \label{tab:mae_conditions}
+  \begin{tabular}{l r r}
+    \toprule
+    \textbf{Subset} & \textbf{Hours} & \textbf{MAE} \\
+    \midrule
+    All test hours            & \tbd & \tbd \\
+    Daily peak hours          & \tbd & \tbd \\
+    Hottest 5\% of hours      & \tbd & \tbd \\
+    Coldest 5\% of hours      & \tbd & \tbd \\
+    Holidays                  & \tbd & \tbd \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\fig{mae_by_hour.png}{Test MAE by hour of day.}{fig:mae_hour}{0.8}
+
+\section{Feature Importance and Ablation}
+\label{sec:ablation}
+\todo{Answer RQ2: how much does each feature group add? Which single features matter most?}
+
+\begin{table}[H]
+  \centering
+  \caption{Feature-group ablation on the best model with the same hyperparameters, test set (Experiment E4).}
+  \label{tab:ablation}
+  \begin{tabular}{l l c r r r}
+    \toprule
+    \textbf{Set} & \textbf{Feature groups} & \textbf{\#} & \textbf{MAE} & \textbf{MAPE (\%)} & \textbf{$\Delta$MAE} \\
+    \midrule
+    A & Calendar                         & 12 & \tbd & \tbd & -- \\
+    B & Calendar + past demand           & 24 & \tbd & \tbd & \tbd \\
+    C & Calendar + past demand + weather & 38 & \tbd & \tbd & \tbd \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize $\Delta$MAE: change in MAE compared with the previous set.
+\end{table}
+
+\fig{shap_summary.png}{SHAP summary plot of the best model on the test set (Experiment E5).}{fig:shap}{0.8}
+
+\begin{table}[H]
+  \centering
+  \caption{Top 15 features by mean absolute SHAP value~\citep{shap} (Experiment E5).}
+  \label{tab:shap_top}
+  \begin{tabular}{r l l r}
+    \toprule
+    \textbf{Rank} & \textbf{Feature} & \textbf{Group} & \textbf{Mean $|$SHAP$|$ (MWh)} \\
+    \midrule
+    1  & \tbd & \tbd & \tbd \\
+    2  & \tbd & \tbd & \tbd \\
+    3  & \tbd & \tbd & \tbd \\
+    4  & \tbd & \tbd & \tbd \\
+    5  & \tbd & \tbd & \tbd \\
+    \multicolumn{4}{c}{\textcolor{gray}{\dots\ add rows up to 15 \dots}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+  \item \textbf{Observed weather instead of forecasts.} Models are trained and tested with observed weather at the target hour. In real use, only a weather forecast would be available one day ahead, which adds error, especially on extreme-weather days. Our results are therefore an upper bound on real-world accuracy.
+  \item \textbf{City-wide weather from four points.} Weather is averaged over four locations, so differences within the city, such as between coastal and inland areas, are lost.
+  \item \textbf{No external benchmark.} EIA does not publish a day-ahead forecast for Zone J, so we compare against naive baselines instead of an operational forecast.
+  \item \textbf{Incomplete holiday calendar.} The holiday flag covers only the 11 US federal holidays and misses other low-demand days, such as the day after Thanksgiving.
+  \item \textbf{Unusual training period.} The training data includes the COVID-19 lockdown of 2020, whose demand pattern may not represent normal years.
+\end{itemize}

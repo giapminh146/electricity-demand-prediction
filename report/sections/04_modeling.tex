@@ -1,0 +1,129 @@
+% =====================================================================
+% Chapter 4 - Modeling
+% Owner: <name>
+% Already written: baselines, model descriptions, tuning procedure,
+% metrics. Owner: fill the tuning figures and the selected-values table,
+% and adjust the model list if the team changes it.
+% =====================================================================
+\chapter{Modeling}
+\label{ch:modeling}
+
+We compare two naive baselines with four trained models of increasing complexity: we start from a plain linear model, add regularization, and then move to non-linear tree ensembles.
+This progression shows what each step adds in accuracy.
+
+\section{Baseline Models}
+\label{sec:baselines}
+
+Naive forecasts are the standard reference in load forecasting: a model is only useful if it beats them.
+They need no training:
+\begin{align}
+  \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \\
+  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}.
+\end{align}
+The second baseline also follows the weekly pattern and is used as the reference for the improvement score (\cref{sec:metrics}).
+
+\section{Machine Learning Models}
+\label{sec:ml_models}
+
+All trained models receive the same 38 features, so differences in accuracy come from the models and not from their inputs.
+The models are introduced in order of increasing complexity.
+
+\paragraph{Linear regression.}
+Ordinary least squares regression, which predicts demand as a weighted sum of the features.
+It is the simplest trained model and serves as the reference for the others.
+Although linear, it can still represent the daily cycle (through the sine/cosine features) and the U-shaped temperature effect (through CDH and HDH).
+However, many of our features are strongly correlated (for example the demand lags), which can make its coefficients large and unstable.
+
+\paragraph{Ridge regression.}
+Linear regression with an L2 penalty $\alpha \sum_j \beta_j^2$ on the coefficients.
+The penalty shrinks the coefficients and keeps the model stable when features are correlated; comparing it with linear regression shows whether regularization helps.
+Features are standardized using statistics of the training data only.
+Like linear regression, Ridge cannot learn interactions between features, such as heat mattering more in the afternoon than at night.
+
+\paragraph{Random Forest.}
+An ensemble of decision trees, each trained on a bootstrap sample of the data, whose predictions are averaged~\citep{randomforest}.
+It is our first non-linear model: it captures non-linear effects and interactions between features without feature scaling.
+
+\paragraph{Gradient boosting (LightGBM).}
+An ensemble of trees built sequentially, each new tree correcting the errors of the previous ones~\citep{lightgbm}.
+It is usually the strongest model on tabular data of this kind and is expected to perform best.
+
+\section{Model Training and Tuning}
+\label{sec:tuning}
+
+All models are trained on the training set and compared on the validation set.
+Linear regression has no hyperparameters.
+For Ridge, the penalty strength $\alpha$ is chosen over a range of values.
+For Random Forest and LightGBM, which have many hyperparameters, we tune only those that are likely to affect the results.
+For each of them, we train the model with several values while keeping the others fixed, and plot the validation MAE against the value (\cref{fig:tuning}).
+The plots show how sensitive each model is to each hyperparameter, and we select the value with the lowest validation MAE, preferring the simpler setting when the difference is small.
+The selected configuration of each model (\cref{tab:hparams}) is then retrained on the training and validation sets together and evaluated once on the test set.
+Random seeds are fixed for reproducibility.
+\todo{Owner: name the hyperparameters tuned for each model and the values tried.}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.32\textwidth}
+    \centering
+    \IfFileExists{figures/tuning_ridge.png}{\includegraphics[width=\textwidth]{tuning_ridge.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_ridge.png}}}}
+    \caption{Ridge}
+    \label{fig:tuning_ridge}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.32\textwidth}
+    \centering
+    \IfFileExists{figures/tuning_rf.png}{\includegraphics[width=\textwidth]{tuning_rf.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_rf.png}}}}
+    \caption{Random Forest}
+    \label{fig:tuning_rf}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.32\textwidth}
+    \centering
+    \IfFileExists{figures/tuning_lgbm.png}{\includegraphics[width=\textwidth]{tuning_lgbm.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_lgbm.png}}}}
+    \caption{LightGBM}
+    \label{fig:tuning_lgbm}
+  \end{subfigure}
+  \caption{Validation MAE for different hyperparameter values. One line per hyperparameter; the selected value is marked.}
+  \label{fig:tuning}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Selected hyperparameters (lowest validation MAE).}
+  \label{tab:hparams}
+  \begin{tabular}{l l l}
+    \toprule
+    \textbf{Model} & \textbf{Hyperparameter} & \textbf{Selected value} \\
+    \midrule
+    Linear regression & -- & -- \\
+    \midrule
+    Ridge         & $\alpha$ & \tbd \\
+    \midrule
+    Random Forest & \tbd & \tbd \\
+                  & \tbd & \tbd \\
+    \midrule
+    LightGBM      & \tbd & \tbd \\
+                  & \tbd & \tbd \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Evaluation Metrics}
+\label{sec:metrics}
+
+All metrics are computed on the $n$ non-imputed hours of the evaluated period:
+\begin{align}
+  \mathrm{MAE}  &= \frac{1}{n}\sum_{t}|\hat{y}_t - y_t|, &
+  \mathrm{RMSE} &= \sqrt{\frac{1}{n}\sum_{t}(\hat{y}_t - y_t)^2}, \\
+  \mathrm{MAPE} &= \frac{100\%}{n}\sum_{t}\left|\frac{\hat{y}_t - y_t}{y_t}\right|, &
+  \mathrm{ME}   &= \frac{1}{n}\sum_{t}(\hat{y}_t - y_t).
+\end{align}
+MAE is our main metric, as it is in MWh and easy to interpret.
+RMSE penalizes large errors more, such as misses on heatwave peaks.
+MAPE expresses the error relative to demand.
+The mean error (ME) shows systematic over-prediction (positive) or under-prediction (negative).
+We also report the \emph{improvement score} relative to the same-hour-last-week baseline,
+\begin{equation}
+  \mathrm{Skill} = 1 - \frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{last week}}},
+\end{equation}
+which is 0 for the baseline and positive for better models, and the \emph{daily peak MAE}, the MAE on each day's highest-demand hour, since peaks matter most for grid operators.
