@@ -1,0 +1,11 @@
+{
+  "zero_or_negative_removed": 1,
+  "weather_mismatch_removed": 24,
+  "spikes_removed": 0,
+  "stuck_values_removed": 6,
+  "filled_by_interpolation": 27,
+  "filled_by_same_hour_last_week": 111,
+  "weather_values_outside_limits": 0,
+  "rows_dropped": 0,
+  "final_rows": 69000
+}
