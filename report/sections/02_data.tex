@@ -48,15 +48,14 @@ We then checked the data for quality problems and fixed each one as follows.
 
 \begin{itemize}
   \item \textbf{Invalid values.} Zero or negative demand is impossible and is set to missing. Weather values outside physical limits (for example humidity above 100\%) are set to missing and interpolated.
-  \item \textbf{Demand inconsistent with the weather.} For every hour, the expected demand is the median demand of all hours with the same hour of day and the same apparent temperature (rounded to 1\,$^\circ$C). Hours more than 30\% away from their expected demand are set to missing. Heatwaves are kept, because their high demand is explained by the heat.
   \item \textbf{One-hour spikes.} An hour that is above (or below) both neighbouring hours by more than 1\,000\,MWh is set to missing.
   \item \textbf{Stuck values.} When demand repeats exactly the same value for 3 or more consecutive hours, far more often than expected by chance, the repeated hours are set to missing.
   \item \textbf{Gap filling.} Gaps of 1--3 hours are filled by linear interpolation; gaps of 4--72 hours are filled with the same hour one week earlier, which keeps the daily and weekly shape; longer gaps are left missing and dropped.
   \item \textbf{Imputation flag.} Every filled hour is marked in the column \texttt{demand\_is\_imputed}, so that filled hours can be excluded when scoring models.
 \end{itemize}
 
-We also verified that daylight-saving days have the correct number of hours, that the daily demand curve has its minimum and maximum at plausible local hours every year, and that the demand level has no unexplained permanent jumps.
-None of these checks required a fix.
+We also verified that the daily demand curve has its minimum and maximum at plausible local hours every year.
+This check required no fix.
 \Cref{tab:cleaning_log} summarizes the changes.
 
 \begin{table}[H]
@@ -70,13 +69,12 @@ None of these checks required a fix.
     Hours in merged table                       & 69\,336 \\
     Missing demand before cleaning              & 107 \\
     Zero or negative demand set to missing      & 1 \\
-    Demand inconsistent with weather set to missing & 24 \\
     One-hour spikes set to missing              & 0 \\
     Stuck values set to missing                 & 6 \\
     Weather values outside physical limits      & 0 \\
     \midrule
-    Filled by linear interpolation (1--3\,h)    & 27 \\
-    Filled with same hour one week earlier (4--72\,h) & 111 \\
+    Filled by linear interpolation (1--3\,h)    & 12 \\
+    Filled with same hour one week earlier (4--72\,h) & 102 \\
     Dropped (gaps longer than 72\,h)            & 0 \\
     \bottomrule
   \end{tabular}
