@@ -20,6 +20,24 @@ FEATURES = DEMAND + CALENDAR + WEATHER
 
 
 def load_splits():
-    """Return (train, val, test) DataFrames."""
-    return tuple(pd.read_csv(DATA_DIR / f"{name}.csv", parse_dates=["datetime_local"])
-                 for name in ("train", "val", "test"))
+    """Return the splits with separate observed-weather columns for diagnostics.
+
+    Observed weather is joined from the merged raw table for retrospective error
+    analysis. Model predictors remain the issue-time-safe columns in FEATURES.
+    """
+    observed_weather = pd.read_csv(
+        DATA_DIR / "nyc_merged_raw.csv",
+        usecols=["datetime_utc", "temperature_2m"],
+        parse_dates=["datetime_utc"],
+    )
+    observed_weather["datetime_utc"] = pd.to_datetime(observed_weather["datetime_utc"], utc=True)
+    observed_weather = observed_weather.rename(columns={"temperature_2m": "temperature_2m_observed"})
+    observed_weather["CDH_observed"] = (observed_weather["temperature_2m_observed"] - 18).clip(lower=0)
+
+    splits = []
+    for name in ("train", "val", "test"):
+        frame = pd.read_csv(DATA_DIR / f"{name}.csv", parse_dates=["datetime_local"])
+        frame["datetime_utc"] = pd.to_datetime(frame["datetime_utc"], utc=True)
+        frame = frame.merge(observed_weather, on="datetime_utc", how="left", validate="one_to_one")
+        splits.append(frame)
+    return tuple(splits)

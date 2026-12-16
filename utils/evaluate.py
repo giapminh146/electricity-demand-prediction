@@ -5,7 +5,8 @@ import pandas as pd
 
 BASELINES = {"Same hour yesterday": "demand_lag_24h", "Same hour last week": "demand_lag_168h"}
 BASE_COLS = ["datetime_local", "hour", "day_of_week", "is_holiday", "temperature_2m",
-             "demand_mwh", "cdh_change_24h", "prev_day_imputed_hours", "prev_day_max_temp"]
+             "temperature_2m_observed", "CDH_observed", "demand_mwh", "cdh_change_24h",
+             "prev_day_imputed_hours", "prev_day_max_temp"]
 DAY_TYPES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Holiday"]
 # Fixed colour per series: baselines keep theirs, trained models take these in order.
 BASELINE_COLORS = {"Same hour yesterday": "#f47230", "Same hour last week": "#00b894"}
@@ -17,14 +18,15 @@ def prepare(df, predictions=None):
     predictions: {"model name": y_pred}, same row order as df. Baselines are always added."""
     df = df.copy()
     t = pd.to_datetime(df["datetime_utc"])
-    cdh = df.set_index(t)["CDH"]
-    # change in cooling need since the same hour yesterday
+    # Retrospective error analysis uses actual weather, kept separate from model features.
+    cdh = df.set_index(t)["CDH_observed"]
+    # observed change in cooling need at the target hour vs. the same hour yesterday
     df["cdh_change_24h"] = cdh.to_numpy() - cdh.reindex(t - pd.Timedelta(hours=24)).to_numpy()
     # previous day, from all its hours: imputed demand hours (they feed the lags) and max temperature
     day = df["datetime_local"].dt.normalize()
     prev = day - pd.Timedelta(days=1)
     df["prev_day_imputed_hours"] = prev.map(df.groupby(day)["demand_is_imputed"].sum()).fillna(0).astype(int)
-    df["prev_day_max_temp"] = prev.map(df.groupby(day)["temperature_2m"].max())
+    df["prev_day_max_temp"] = prev.map(df.groupby(day)["temperature_2m_observed"].max())
 
     keep = ~df["demand_is_imputed"].astype(bool)
     ev = df.loc[keep, BASE_COLS].copy()
@@ -58,7 +60,20 @@ def _day_type(ev):
 def metrics_table(ev):
     """All six plan metrics, one row per series. Errors are prediction - actual, in MWh."""
     y = ev["demand_mwh"]
-    peak_hours = y.groupby(ev["datetime_local"].dt.date).idxmax()  # each day's highest-demand hour
+    local_day = ev["datetime_local"].dt.normalize()
+    observed_hours = local_day.value_counts().sort_index()
+
+    # A complete local day has 23, 24, or 25 UTC hours around DST changes.
+    days = pd.DatetimeIndex(observed_hours.index)
+    day_starts = days.tz_localize("America/New_York")
+    day_ends = (days + pd.DateOffset(days=1)).tz_localize("America/New_York")
+    expected_hours = (
+        (day_ends.tz_convert("UTC") - day_starts.tz_convert("UTC")).total_seconds() / 3600
+    ).astype(int)
+    complete_days = observed_hours.index[observed_hours.to_numpy() == expected_hours]
+    complete_mask = local_day.isin(complete_days)
+    peak_hours = y.loc[complete_mask].groupby(local_day.loc[complete_mask]).idxmax()
+
     ref_mae = (ev["Same hour last week"] - y).abs().mean()
     rows = {}
     for name in _series(ev):
@@ -69,7 +84,7 @@ def metrics_table(ev):
             "MAPE (%)": (err.abs() / y).mean() * 100,
             "Mean error": err.mean(),
             "Improvement (%)": (1 - err.abs().mean() / ref_mae) * 100,
-            "Peak MAE": err[peak_hours].abs().mean(),
+            "Peak MAE": err.loc[peak_hours.to_numpy()].abs().mean(),
         }
     return pd.DataFrame(rows).T.round(2)
 
@@ -95,7 +110,7 @@ def worst_days(ev, n=5):
     err = ev["Same hour yesterday"] - ev["demand_mwh"]
     table = pd.DataFrame({
         "max temp day before (°C)": ev.groupby(day)["prev_day_max_temp"].first(),
-        "max temp (°C)": ev.groupby(day)["temperature_2m"].max(),
+        "max temp (°C)": ev.groupby(day)["temperature_2m_observed"].max(),
         "imputed hours day before": ev.groupby(day)["prev_day_imputed_hours"].first(),
         "biggest miss of yesterday (MWh)": err.groupby(day).agg(lambda e: e[e.abs().idxmax()]),
     }).join(_abs_err(ev).groupby(day).mean().add_prefix("daily MAE: "))
@@ -153,15 +168,16 @@ def plot_error_by_month(ev):
 
 
 def plot_error_by_cooling_change(ev, min_hours=50):
-    """Weather: MAE vs how much cooling need (CDH = °C above 18) changed since the same hour
-    yesterday. Bins with fewer than min_hours hours are dropped."""
+    """Retrospective MAE vs. observed CDH change from the same hour yesterday.
+    Bins with fewer than min_hours hours are dropped."""
     change = ev["cdh_change_24h"].abs().clip(upper=6).floordiv(1)  # 1 °C bins, 6+ pooled
     table = _abs_err(ev, last_week=False).groupby(change).mean()
     table.insert(0, "hours", change.value_counts())
     table = table[table["hours"] >= min_hours]
-    table.index = ["0-1", "1-2", "2-3", "3-4", "4-5", "5-6", "6+"][: len(table)]
-    ax = _new_plot("MAE vs change in cooling need since yesterday", "MAE (MWh)",
-                   "Change in cooling degree-hours since the same hour yesterday (°C)")
+    bin_labels = {0: "0-1", 1: "1-2", 2: "2-3", 3: "3-4", 4: "4-5", 5: "5-6", 6: "6+"}
+    table.index = table.index.map(bin_labels)
+    ax = _new_plot("MAE vs observed change in cooling need", "MAE (MWh)",
+                   "Observed change in cooling degree-hours vs. yesterday (°C)")
     _lines(ax, table, _series(ev, last_week=False), marker="o", markersize=4)
     return table.round(0)
 
