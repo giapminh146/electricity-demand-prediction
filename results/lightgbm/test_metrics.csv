@@ -1,0 +1,4 @@
+,MAE,RMSE,MAPE (%),Mean error,Improvement (%),Peak MAE
+LightGBM,123.84,171.11,2.07,9.34,76.54,132.34
+Same hour yesterday,367.06,535.76,6.13,-1.7,30.47,433.49
+Same hour last week,527.95,786.43,8.65,3.05,0.0,622.65
