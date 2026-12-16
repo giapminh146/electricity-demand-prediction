@@ -3,13 +3,21 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-BASELINES = {"Same hour yesterday": "demand_lag_24h", "Same hour last week": "demand_lag_168h"}
+BASELINES = {
+    "Same hour yesterday": "demand_lag_24h",
+    "Same hour last week": "demand_lag_168h",
+    "Mean of yesterday and last week": None,
+}
 BASE_COLS = ["datetime_local", "hour", "day_of_week", "is_holiday", "temperature_2m",
              "temperature_2m_observed", "CDH_observed", "demand_mwh", "cdh_change_24h",
              "prev_day_imputed_hours", "prev_day_max_temp"]
 DAY_TYPES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Holiday"]
 # Fixed colour per series: baselines keep theirs, trained models take these in order.
-BASELINE_COLORS = {"Same hour yesterday": "#f47230", "Same hour last week": "#00b894"}
+BASELINE_COLORS = {
+    "Same hour yesterday": "#f47230",
+    "Same hour last week": "#00b894",
+    "Mean of yesterday and last week": "#8e63ce",
+}
 MODEL_COLORS = ["#257de0", "#6a4ce2", "#ee7fac"]
 
 
@@ -33,7 +41,10 @@ def prepare(df, predictions=None):
     for name, y_pred in (predictions or {}).items():
         ev[name] = np.asarray(y_pred, dtype=float)[keep.to_numpy()]
     for name, col in BASELINES.items():
-        ev[name] = df.loc[keep, col]
+        if col is None:
+            ev[name] = (ev["Same hour yesterday"] + ev["Same hour last week"]) / 2
+        else:
+            ev[name] = df.loc[keep, col]
     print(f"{df['split'].iloc[0]}: {len(ev):,} hours scored, {(~keep).sum()} imputed hours excluded")
     return ev
 
