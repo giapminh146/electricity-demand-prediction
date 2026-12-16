@@ -68,10 +68,9 @@ def _day_type(ev):
 
 # ---------- tables ----------
 
-def metrics_table(ev):
-    """All six plan metrics, one row per series. Errors are prediction - actual, in MWh."""
-    y = ev["demand_mwh"]
-    local_day = ev["datetime_local"].dt.normalize()
+def peak_hours(y, datetime_local):
+    """Index labels of each complete local day's highest-demand hour (days with missing hours skipped)."""
+    local_day = datetime_local.dt.normalize()
     observed_hours = local_day.value_counts().sort_index()
 
     # A complete local day has 23, 24, or 25 UTC hours around DST changes.
@@ -83,8 +82,13 @@ def metrics_table(ev):
     ).astype(int)
     complete_days = observed_hours.index[observed_hours.to_numpy() == expected_hours]
     complete_mask = local_day.isin(complete_days)
-    peak_hours = y.loc[complete_mask].groupby(local_day.loc[complete_mask]).idxmax()
+    return y.loc[complete_mask].groupby(local_day.loc[complete_mask]).idxmax().to_numpy()
 
+
+def metrics_table(ev):
+    """All six plan metrics, one row per series. Errors are prediction - actual, in MWh."""
+    y = ev["demand_mwh"]
+    peaks = peak_hours(y, ev["datetime_local"])
     ref_mae = (ev["Same hour last week"] - y).abs().mean()
     rows = {}
     for name in _series(ev):
@@ -95,7 +99,7 @@ def metrics_table(ev):
             "MAPE (%)": (err.abs() / y).mean() * 100,
             "Mean error": err.mean(),
             "Improvement (%)": (1 - err.abs().mean() / ref_mae) * 100,
-            "Peak MAE": err.loc[peak_hours.to_numpy()].abs().mean(),
+            "Peak MAE": err.loc[peaks].abs().mean(),
         }
     return pd.DataFrame(rows).T.round(2)
 
@@ -142,6 +146,25 @@ def _lines(ax, table, colors, **kw):
     for name, color in colors.items():
         ax.plot(table.index, table[name], color=color, lw=2, label=name, **kw)
     ax.legend(frameon=False)
+    plt.show()
+
+
+def plot_metrics(table, metrics=("MAE", "RMSE", "Peak MAE")):
+    """Bar chart of the main metrics from metrics_table, one bar per series (lower is better)."""
+    colors = dict(zip([n for n in table.index if n not in BASELINE_COLORS], MODEL_COLORS)) | BASELINE_COLORS
+    fig, axes = plt.subplots(1, len(metrics), figsize=(13, 0.5 * len(table) + 1.5),
+                             sharey=True, constrained_layout=True)
+    for ax, metric in zip(axes, metrics):
+        values = table[metric]
+        ax.barh(values.index, values, color=[colors[n] for n in values.index])
+        for y, v in enumerate(values):
+            ax.text(v, y, f" {v:.0f}", va="center", fontsize=9)
+        ax.set(title=metric, xlabel="MWh")
+        ax.set_xlim(0, values.max() * 1.15)
+        ax.grid(axis="x", color="#e6e6e6")
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].invert_yaxis()
     plt.show()
 
 
