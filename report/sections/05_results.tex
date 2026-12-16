@@ -137,7 +137,7 @@
 \label{sec:limitations}
 
 \begin{itemize}
-  \item \textbf{Observed weather instead of forecasts.} Models are trained and tested with observed weather at the target hour. In real use, only a weather forecast would be available one day ahead, which adds error, especially on extreme-weather days. Our results are therefore an upper bound on real-world accuracy.
+  \item \textbf{No archived weather forecast vintages.} We use only weather observations available by the 24-hour-ahead forecast issue time. This avoids future weather information, but it cannot capture target-hour weather changes that a real weather forecast might predict. Evaluating forecasted weather requires archived forecasts with their issue times.
   \item \textbf{City-wide weather from four points.} Weather is averaged over four locations, so differences within the city, such as between coastal and inland areas, are lost.
   \item \textbf{No external benchmark.} EIA does not publish a day-ahead forecast for Zone J, so we compare against naive baselines instead of an operational forecast.
   \item \textbf{Incomplete holiday calendar.} The holiday flag covers only the 11 US federal holidays and misses other low-demand days, such as the day after Thanksgiving.
