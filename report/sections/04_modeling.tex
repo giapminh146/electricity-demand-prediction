@@ -126,4 +126,4 @@ We also report the \emph{improvement score} relative to the same-hour-last-week 
 \begin{equation}
   \mathrm{Skill} = 1 - \frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{last week}}},
 \end{equation}
-which is 0 for the baseline and positive for better models, and the \emph{daily peak MAE}, the MAE on each day's highest-demand hour, since peaks matter most for grid operators.
+which is 0 for the baseline and positive for better models, and the \emph{daily peak MAE}, the MAE on each complete local day's highest-demand hour, since peaks matter most for grid operators. Days with missing scored hours are excluded from this metric.

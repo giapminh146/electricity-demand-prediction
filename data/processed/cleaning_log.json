@@ -1,4 +1,6 @@
 {
+  "invalid_weather_values_removed": 0,
+  "weather_values_forward_filled": 0,
   "zero_or_negative_removed": 1,
   "spikes_removed": 0,
   "stuck_values_removed": 6,
