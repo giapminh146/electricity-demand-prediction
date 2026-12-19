@@ -1,18 +1,20 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {2.1}{\ignorespaces Overview of the data pipeline, from API crawling to the model-ready dataset.\relax }}{4}{figure.caption.5}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces Daily mean demand over the whole period, coloured by split.\relax }}{7}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Hourly demand on 6 May 2025, with two three-hour streaks of identical values, compared with the days before and after.\relax }}{5}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Average demand for each hour of the day, by year. In every year, demand is lowest at 5 AM and highest at 6 PM.\relax }}{6}{figure.caption.11}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Daily mean demand over the whole period, coloured by split. Dashed lines mark the boundaries between the splits.\relax }}{10}{figure.caption.19}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Daily mean demand over the training period.\relax }}{9}{figure.caption.11}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Daily and weekly demand patterns.\relax }}{10}{figure.caption.12}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Temperature versus demand in the training set.\relax }}{10}{figure.caption.13}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces Correlation of each feature with demand (training set).\relax }}{11}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Daily mean demand over the training period.\relax }}{12}{figure.caption.21}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Daily and weekly demand patterns.\relax }}{13}{figure.caption.22}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Temperature versus demand in the training set.\relax }}{13}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Correlation of each feature with demand (training set).\relax }}{14}{figure.caption.24}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Validation MAE for different hyperparameter values. One line per hyperparameter; the selected value is marked.\relax }}{13}{figure.caption.20}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Validation MAE for different hyperparameter values. One line per hyperparameter; the selected value is marked.\relax }}{16}{figure.caption.30}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {5.1}{\ignorespaces Predicted vs.\ actual demand for a normal week, a heatwave week and a holiday week (test set).\relax }}{16}{figure.caption.24}%
-\contentsline {figure}{\numberline {5.2}{\ignorespaces Test MAE by hour of day.\relax }}{17}{figure.caption.27}%
-\contentsline {figure}{\numberline {5.3}{\ignorespaces SHAP summary plot of the best model on the test set (Experiment E5).\relax }}{17}{figure.caption.29}%
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Predicted vs.\ actual demand for a normal week, a heatwave week and a holiday week (test set).\relax }}{19}{figure.caption.34}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Test MAE by hour of day.\relax }}{20}{figure.caption.37}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces SHAP summary plot of the best model on the test set (Experiment E5).\relax }}{20}{figure.caption.39}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
