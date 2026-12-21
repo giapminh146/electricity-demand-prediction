@@ -10,11 +10,21 @@
 \contentsline {figure}{\numberline {3.3}{\ignorespaces Temperature versus demand in the training set.\relax }}{13}{figure.caption.23}%
 \contentsline {figure}{\numberline {3.4}{\ignorespaces Correlation of each feature with demand (training set).\relax }}{14}{figure.caption.24}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Validation MAE for different hyperparameter values. One line per hyperparameter; the selected value is marked.\relax }}{16}{figure.caption.30}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Validation MAE of Ridge for different values of the penalty strength $\alpha $. The selected value is marked.\relax }}{17}{figure.caption.31}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Validation MAE of Random Forest for different hyperparameter values. One line per hyperparameter; the selected value is marked.\relax }}{18}{figure.caption.32}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.\relax }}{19}{figure.caption.34}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.\relax }}{19}{figure.caption.35}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {5.1}{\ignorespaces Predicted vs.\ actual demand for a normal week, a heatwave week and a holiday week (test set).\relax }}{19}{figure.caption.34}%
-\contentsline {figure}{\numberline {5.2}{\ignorespaces Test MAE by hour of day.\relax }}{20}{figure.caption.37}%
-\contentsline {figure}{\numberline {5.3}{\ignorespaces SHAP summary plot of the best model on the test set (Experiment E5).\relax }}{20}{figure.caption.39}%
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Actual demand, LightGBM and the \emph {same hour yesterday} baseline in a typical test week (8--14 September 2025), whose MAE equals the median weekly MAE of LightGBM.\relax }}{23}{figure.caption.39}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Test MAE by hour of day (New York local time).\relax }}{24}{figure.caption.40}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by day of the week, with US federal holidays as a separate group. The lowest value in each column is shown in bold.\relax }}{24}{figure.caption.41}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Actual demand, LightGBM and the \emph {same hour yesterday} baseline in the week of Thanksgiving (24--30 November 2025).\relax }}{25}{figure.caption.42}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Test MAE (MWh) for each month of the test period. The lowest value in each month is shown in bold.\relax }}{26}{figure.caption.44}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Test MAE against the absolute change in observed cooling degree-hours between the target hour and the same hour on the previous day, in 1\,$^\circ $C bins.\relax }}{27}{figure.caption.46}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Predicted against actual demand of LightGBM for every test hour. Darker cells contain more hours, and points on the dashed diagonal are perfect forecasts.\relax }}{28}{figure.caption.47}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Actual demand, LightGBM and the \emph {same hour yesterday} baseline in the week of the hottest day of the test period (23--29 June 2025).\relax }}{29}{figure.caption.48}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Mean error (forecast minus actual) of LightGBM over the test period, as a 30-day rolling mean. Negative values mean that the model under-predicts demand.\relax }}{29}{figure.caption.49}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces The 20 most important features of LightGBM by mean absolute SHAP value on 3\,000 random test hours, coloured by feature group.\relax }}{31}{figure.caption.51}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

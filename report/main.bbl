@@ -1,4 +1,4 @@
-\begin{thebibliography}{5}
+\begin{thebibliography}{6}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -23,6 +23,14 @@ Scott~M. Lundberg and Su-In Lee.
 \newblock A unified approach to interpreting model predictions.
 \newblock In \emph{Advances in Neural Information Processing Systems},
   volume~30, 2017.
+
+\bibitem[{New York Independent System Operator}(2025)]{nyiso_lcr}
+{New York Independent System Operator}.
+\newblock Locational minimum installed capacity requirements study for the
+  2025--2026 capability year.
+\newblock
+  \url{https://www.nyiso.com/documents/20142/49410485/2025-2026-LCR-Report-Clean.pdf},
+  2025.
 
 \bibitem[{Open-Meteo}()]{openmeteo}
 {Open-Meteo}.

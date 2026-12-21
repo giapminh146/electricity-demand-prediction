@@ -20,7 +20,7 @@ They need no training:
   \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \\
   \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}.
 \end{align}
-The second baseline also follows the weekly pattern and is used as the reference for the improvement score (\cref{sec:metrics}).
+The second baseline follows the weekly routine but repeats older demand, so it is usually less accurate; the first is therefore the harder reference (\cref{sec:metrics}).
 
 \section{Machine Learning Models}
 \label{sec:ml_models}
@@ -45,47 +45,20 @@ An ensemble of decision trees, each trained on a bootstrap sample of the data, w
 It is our first non-linear model: it captures non-linear effects and interactions between features without feature scaling.
 
 \paragraph{Gradient boosting (LightGBM).}
-An ensemble of trees built sequentially, each new tree correcting the errors of the previous ones~\citep{lightgbm}.
-It is usually the strongest model on tabular data of this kind and is expected to perform best.
+Gradient boosting also combines many decision trees, but it builds them sequentially rather than independently.
+Each new tree is fitted to the errors that the current ensemble still makes, and its prediction is added to the ensemble after being multiplied by a small factor, the \emph{learning rate}.
+The ensemble therefore improves step by step, and a lower learning rate makes each step smaller and the model less prone to overfitting, at the cost of needing more trees.
+We use the LightGBM implementation~\citep{lightgbm}, which groups feature values into histograms and grows each tree by splitting the leaf that reduces the loss the most, so that it trains quickly on tens of thousands of hourly rows.
+Like Random Forest, it captures non-linear effects and interactions between features without feature scaling.
+The hour of the day, the day of the week and the month are passed to LightGBM as categorical features.
+A split on such a feature can then group any subset of its values, for example Saturday and Sunday, instead of only separating small from large numeric codes.
+Gradient boosting is usually the strongest model on tabular data of this kind, so we expect it to perform best.
 
 \section{Model Training and Tuning}
 \label{sec:tuning}
 
-All models are trained on the training set and compared on the validation set.
-Linear regression has no hyperparameters.
-For Ridge, the penalty strength $\alpha$ is chosen over a range of values.
-For Random Forest and LightGBM, which have many hyperparameters, we tune only those that are likely to affect the results.
-For each of them, we train the model with several values while keeping the others fixed, and plot the validation MAE against the value (\cref{fig:tuning}).
-The plots show how sensitive each model is to each hyperparameter, and we select the value with the lowest validation MAE, preferring the simpler setting when the difference is small.
-The selected configuration of each model (\cref{tab:hparams}) is then retrained on the training and validation sets together and evaluated once on the test set.
-Random seeds are fixed for reproducibility.
-\todo{Owner: name the hyperparameters tuned for each model and the values tried.}
-
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.32\textwidth}
-    \centering
-    \IfFileExists{figures/tuning_ridge.png}{\includegraphics[width=\textwidth]{tuning_ridge.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_ridge.png}}}}
-    \caption{Ridge}
-    \label{fig:tuning_ridge}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.32\textwidth}
-    \centering
-    \IfFileExists{figures/tuning_rf.png}{\includegraphics[width=\textwidth]{tuning_rf.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_rf.png}}}}
-    \caption{Random Forest}
-    \label{fig:tuning_rf}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.32\textwidth}
-    \centering
-    \IfFileExists{figures/tuning_lgbm.png}{\includegraphics[width=\textwidth]{tuning_lgbm.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_lgbm.png}}}}
-    \caption{LightGBM}
-    \label{fig:tuning_lgbm}
-  \end{subfigure}
-  \caption{Validation MAE for different hyperparameter values. One line per hyperparameter; the selected value is marked.}
-  \label{fig:tuning}
-\end{figure}
+All models are trained on the training set, and their hyperparameters are chosen by the validation MAE.
+The selected configuration of each model (\cref{tab:hparams}) is then retrained on the training and validation sets together and evaluated once on the test set, with fixed random seeds.
 
 \begin{table}[H]
   \centering
@@ -102,11 +75,64 @@ Random seeds are fixed for reproducibility.
     Random Forest & \tbd & \tbd \\
                   & \tbd & \tbd \\
     \midrule
-    LightGBM      & \tbd & \tbd \\
-                  & \tbd & \tbd \\
+    LightGBM      & Number of trees / learning rate & 1\,000 / 0.03 \\
+                  & Maximum leaves per tree & 15 \\
+                  & Minimum hours per leaf & 20 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\subsection{Linear and Ridge Regression}
+\label{sec:tuning_linear}
+
+Linear regression has no hyperparameters.
+For Ridge, we try a range of values of the penalty strength $\alpha$ and select the one with the lowest validation MAE (\cref{fig:tuning_ridge}).
+\todo{Owner: give the range of $\alpha$ tried and describe the curve.}
+
+\fig{tuning_ridge.png}{Validation MAE of Ridge for different values of the penalty strength $\alpha$. The selected value is marked.}{fig:tuning_ridge}{0.7}
+
+\subsection{Random Forest}
+\label{sec:tuning_rf}
+
+Random Forest has many hyperparameters, so we tune only those that are likely to affect the results.
+For each of them, we train the model with several values while keeping the others fixed, and plot the validation MAE against the value (\cref{fig:tuning_rf}).
+The plots show how sensitive the model is to each hyperparameter, and we select the value with the lowest validation MAE, preferring the simpler setting when the difference is small.
+\todo{Owner: name the hyperparameters tuned and the values tried, and describe the curves.}
+
+\fig{tuning_rf.png}{Validation MAE of Random Forest for different hyperparameter values. One line per hyperparameter; the selected value is marked.}{fig:tuning_rf}{0.7}
+
+\subsection{LightGBM}
+\label{sec:tuning_lgbm}
+
+The hyperparameters of LightGBM depend on one another; for example, a lower learning rate requires more trees.
+Changing one at a time would miss good combinations, so we use a random search instead: 30 random combinations from the search space in \cref{tab:lgbm_space}, of which we select the one with the lowest validation MAE.
+All other hyperparameters keep their default values, and the loss function is the absolute error (L1), which matches our main metric, MAE.
+
+\begin{table}[H]
+  \centering
+  \caption{Search space of LightGBM and the selected configuration.}
+  \label{tab:lgbm_space}
+  \begin{tabular}{l l l}
+    \toprule
+    \textbf{Hyperparameter} & \textbf{Values searched} & \textbf{Selected} \\
+    \midrule
+    Number of trees                & 500, 1\,000, 2\,000, 4\,000, 8\,000 & 1\,000 \\
+    Learning rate                  & 0.01, 0.03, 0.05, 0.1           & 0.03 \\
+    Maximum leaves per tree        & 15, 31, 63, 127, 255            & 15 \\
+    Minimum hours per leaf         & 10, 20, 50, 100, 200            & 20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The validation MAE of the trials ranges from 228 to 244 MWh (\cref{fig:tuning_lgbm}), so the hyperparameters change the error by at most 7\%.
+The selected configuration reaches a validation MAE of 228.0 MWh, an RMSE of 350.3 MWh and a mean error of $-21.9$ MWh.
+
+\fig{tuning_lgbm.png}{Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.}{fig:tuning_lgbm}{0.95}
+
+Its validation MAE falls below the same-hour-yesterday baseline after about 60 trees and levels off after about 300, without rising again (\cref{fig:lgbm_curve}).
+For the final refit on the training and validation sets, which have about 20\% more hours, we scale the number of trees accordingly, from 1\,000 to 1\,201.
+
+\fig{lgbm_learning_curve.png}{Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.}{fig:lgbm_curve}{0.8}
 
 \section{Evaluation Metrics}
 \label{sec:metrics}
@@ -122,8 +148,9 @@ MAE is our main metric, as it is in MWh and easy to interpret.
 RMSE penalizes large errors more, such as misses on heatwave peaks.
 MAPE expresses the error relative to demand.
 The mean error (ME) shows systematic over-prediction (positive) or under-prediction (negative).
-We also report the \emph{improvement score} relative to the same-hour-last-week baseline,
+We also report the \emph{improvement score} relative to the \emph{same hour yesterday} baseline,
 \begin{equation}
-  \mathrm{Skill} = 1 - \frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{last week}}},
+  \mathrm{Skill} = 1 - \frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{yesterday}}},
 \end{equation}
-which is 0 for the baseline and positive for better models, and the \emph{daily peak MAE}, the MAE on each complete local day's highest-demand hour, since peaks matter most for grid operators. Days with missing scored hours are excluded from this metric.
+which is 0 for the baseline and positive for more accurate models; we use this baseline because it is the more accurate of the two on the validation set.
+Finally, we report the \emph{daily peak MAE}, the MAE on each complete local day's highest-demand hour, since peaks matter most for grid operators. Days with missing scored hours are excluded from this metric.

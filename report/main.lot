@@ -9,16 +9,17 @@
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {3.1}{\ignorespaces EDA insights and their implications for modelling.\relax }}{14}{table.caption.25}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Selected hyperparameters (lowest validation MAE).\relax }}{17}{table.caption.31}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Selected hyperparameters (lowest validation MAE).\relax }}{17}{table.caption.30}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Search space of LightGBM and the selected configuration.\relax }}{18}{table.caption.33}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces Validation results with the selected hyperparameters (Experiment E1).\relax }}{18}{table.caption.32}%
-\contentsline {table}{\numberline {5.2}{\ignorespaces Test results, 2025-01-01 to 2026-11-28, imputed hours excluded (Experiment E2). Best value per column in bold.\relax }}{18}{table.caption.33}%
-\contentsline {table}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by season (Experiment E3).\relax }}{19}{table.caption.35}%
-\contentsline {table}{\numberline {5.4}{\ignorespaces Test MAE (MWh) of the best model under difficult conditions (Experiment E3).\relax }}{19}{table.caption.36}%
-\contentsline {table}{\numberline {5.5}{\ignorespaces Feature-group ablation on the best model with the same hyperparameters, test set (Experiment E4).\relax }}{20}{table.caption.38}%
-\contentsline {table}{\numberline {5.6}{\ignorespaces Top 15 features by mean absolute SHAP value\nobreakspace {}\citep {shap} (Experiment E5).\relax }}{21}{table.caption.40}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Validation results with the selected hyperparameters.\relax }}{21}{table.caption.36}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Test results (2025-01-01 to 2026-11-28). Errors in MWh; best value per column in bold.\relax }}{21}{table.caption.37}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by season. Winter is December--February, spring March--May, summer June--August and autumn September--November.\relax }}{25}{table.caption.43}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Test MAE (MWh) under difficult conditions. Hottest and coldest hours are defined by the observed temperature at the target hour.\relax }}{26}{table.caption.45}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Feature-group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.\relax }}{30}{table.caption.50}%
+\contentsline {table}{\numberline {5.6}{\ignorespaces Sum of the mean absolute SHAP values per feature group.\relax }}{31}{table.caption.52}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces All 38 input features. Column names as in \texttt {nyc\_model\_dataset.csv}.\relax }}{24}{table.A.1}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces All 38 input features. Column names as in \texttt {nyc\_model\_dataset.csv}.\relax }}{35}{table.A.1}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Contribution of each member.\relax }}{26}{table.caption.43}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Contribution of each member.\relax }}{37}{table.caption.55}%
