@@ -33,6 +33,7 @@ Ordinary least squares regression, which predicts demand as a weighted sum of th
 It is the simplest trained model and serves as the reference for the others.
 Although linear, it can still represent the daily cycle (through the sine/cosine features) and the U-shaped temperature effect (through CDH and HDH).
 However, many of our features are strongly correlated (for example the demand lags), which can make its coefficients large and unstable.
+Some features are even exactly dependent (CDH minus HDH equals the temperature minus 18), so the least-squares solution is not unique; scikit-learn returns the minimum-norm solution, and we do not interpret individual coefficients.
 
 \paragraph{Ridge regression.}
 Linear regression with an L2 penalty $\alpha \sum_j \beta_j^2$ on the coefficients.
@@ -42,7 +43,9 @@ Like linear regression, Ridge cannot learn interactions between features, such a
 
 \paragraph{Random Forest.}
 An ensemble of decision trees, each trained on a bootstrap sample of the data, whose predictions are averaged~\citep{randomforest}.
+At each split, a tree considers only a random subset of the features, which makes the trees less similar and their average more accurate.
 It is our first non-linear model: it captures non-linear effects and interactions between features without feature scaling.
+A single deep tree overfits the training data; averaging many trees and requiring a minimum number of samples per leaf reduce this.
 
 \paragraph{Gradient boosting (LightGBM).}
 An ensemble of trees built sequentially, each new tree correcting the errors of the previous ones~\citep{lightgbm}.
@@ -59,7 +62,13 @@ For each of them, we train the model with several values while keeping the other
 The plots show how sensitive each model is to each hyperparameter, and we select the value with the lowest validation MAE, preferring the simpler setting when the difference is small.
 The selected configuration of each model (\cref{tab:hparams}) is then retrained on the training and validation sets together and evaluated once on the test set.
 Random seeds are fixed for reproducibility.
-\todo{Owner: name the hyperparameters tuned for each model and the values tried.}
+
+For Random Forest, we tuned three hyperparameters: the minimum number of samples in a leaf (\texttt{min\_samples\_leaf} $\in \{1, 3, 5, 10, 20, 50\}$), the fraction of features considered at each split (\texttt{max\_features} $\in \{0.2, 0.33, 0.5, 0.75, 1.0\}$) and the number of trees (\texttt{n\_estimators} $\in \{50, 100, 200, 400\}$).
+While one hyperparameter varied, the others kept the scikit-learn defaults (100 trees, all features, leaves of one sample).
+We kept the value with the lowest validation MAE for each and combined them, which lowered the validation MAE from 235\,MWh (default settings) to 230\,MWh (\cref{fig:tuning_rf}).
+Most values differ by only 1 to 5\,MWh; only very large leaves (50 samples) and using all features clearly increase the error, so the selected configuration is one good choice rather than a clear optimum.
+
+\todo{Owner: name the hyperparameters tuned for Ridge and LightGBM and the values tried.}
 
 \begin{figure}[H]
   \centering
@@ -99,8 +108,9 @@ Random seeds are fixed for reproducibility.
     \midrule
     Ridge         & $\alpha$ & \tbd \\
     \midrule
-    Random Forest & \tbd & \tbd \\
-                  & \tbd & \tbd \\
+    Random Forest & \texttt{min\_samples\_leaf} & 5 \\
+                  & \texttt{max\_features} & 0.33 \\
+                  & \texttt{n\_estimators} & 200 \\
     \midrule
     LightGBM      & \tbd & \tbd \\
                   & \tbd & \tbd \\
