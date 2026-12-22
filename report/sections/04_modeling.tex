@@ -14,13 +14,12 @@ This progression shows what each step adds in accuracy.
 \section{Baseline Models}
 \label{sec:baselines}
 
-Naive forecasts are the standard reference in load forecasting: a model is only useful if it beats them.
+Naive forecasts are the standard reference in load forecasting. The first baseline assumes the next day's demand is the same as the previous day's demand. The second baseline follows the weekly routine but repeats older demand, so it is usually less accurate; the first is therefore the harder reference (\cref{sec:metrics}).
 They need no training:
 \begin{align}
   \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \\
   \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}.
 \end{align}
-The second baseline follows the weekly routine but repeats older demand, so it is usually less accurate; the first is therefore the harder reference (\cref{sec:metrics}).
 
 \section{Machine Learning Models}
 \label{sec:ml_models}
@@ -31,28 +30,21 @@ The models are introduced in order of increasing complexity.
 \paragraph{Linear regression.}
 Ordinary least squares regression, which predicts demand as a weighted sum of the features.
 It is the simplest trained model and serves as the reference for the others.
-Although linear, it can still represent the daily cycle (through the sine/cosine features) and the U-shaped temperature effect (through CDH and HDH).
-However, many of our features are strongly correlated (for example the demand lags), which can make its coefficients large and unstable.
+Although linear, it can still represent the daily cycle through the sine/cosine features and the U-shaped temperature effect through CDH and HDH.
 
 \paragraph{Ridge regression.}
 Linear regression with an L2 penalty $\alpha \sum_j \beta_j^2$ on the coefficients.
 The penalty shrinks the coefficients and keeps the model stable when features are correlated; comparing it with linear regression shows whether regularization helps.
-Features are standardized using statistics of the training data only.
-Like linear regression, Ridge cannot learn interactions between features, such as heat mattering more in the afternoon than at night.
 
 \paragraph{Random Forest.}
 An ensemble of decision trees, each trained on a bootstrap sample of the data, whose predictions are averaged~\citep{randomforest}.
-It is our first non-linear model: it captures non-linear effects and interactions between features without feature scaling.
+It is our first non-linear model.
 
 \paragraph{Gradient boosting (LightGBM).}
-Gradient boosting also combines many decision trees, but it builds them sequentially rather than independently.
-Each new tree is fitted to the errors that the current ensemble still makes, and its prediction is added to the ensemble after being multiplied by a small factor, the \emph{learning rate}.
-The ensemble therefore improves step by step, and a lower learning rate makes each step smaller and the model less prone to overfitting, at the cost of needing more trees.
-We use the LightGBM implementation~\citep{lightgbm}, which groups feature values into histograms and grows each tree by splitting the leaf that reduces the loss the most, so that it trains quickly on tens of thousands of hourly rows.
-Like Random Forest, it captures non-linear effects and interactions between features without feature scaling.
-The hour of the day, the day of the week and the month are passed to LightGBM as categorical features.
-A split on such a feature can then group any subset of its values, for example Saturday and Sunday, instead of only separating small from large numeric codes.
-Gradient boosting is usually the strongest model on tabular data of this kind, so we expect it to perform best.
+An ensemble of decision trees built one after another, each fitted to the errors of the trees before it. For this problem we use the LightGBM implementation~\citep{lightgbm} rather than another boosting library for two reasons.
+First, its histogram-based, leaf-wise tree growth trains quickly, which makes a random search over many configurations affordable.
+Second, it handles categorical features directly, so the hour, day of the week and month need no one-hot encoding.
+Gradient boosting is usually among the strongest models on tabular data, so we expect it to perform best.
 
 \section{Model Training and Tuning}
 \label{sec:tuning}
@@ -62,7 +54,7 @@ The selected configuration of each model (\cref{tab:hparams}) is then retrained 
 
 \begin{table}[H]
   \centering
-  \caption{Selected hyperparameters (lowest validation MAE).}
+  \caption{Selected hyperparameters for each model.}
   \label{tab:hparams}
   \begin{tabular}{l l l}
     \toprule
@@ -75,7 +67,8 @@ The selected configuration of each model (\cref{tab:hparams}) is then retrained 
     Random Forest & \tbd & \tbd \\
                   & \tbd & \tbd \\
     \midrule
-    LightGBM      & Number of trees / learning rate & 1\,000 / 0.03 \\
+    LightGBM      & Number of trees & 1\,000 \\
+                  & Learning rate & 0.03 \\
                   & Maximum leaves per tree & 15 \\
                   & Minimum hours per leaf & 20 \\
     \bottomrule
@@ -124,13 +117,12 @@ All other hyperparameters keep their default values, and the loss function is th
   \end{tabular}
 \end{table}
 
-The validation MAE of the trials ranges from 228 to 244 MWh (\cref{fig:tuning_lgbm}), so the hyperparameters change the error by at most 7\%.
-The selected configuration reaches a validation MAE of 228.0 MWh, an RMSE of 350.3 MWh and a mean error of $-21.9$ MWh.
+The validation MAE of the trials ranges from 228 to 244 MWh (\cref{fig:tuning_lgbm}).
+The selected configuration reaches a validation MAE of 228.0 MWh, and a RMSE of 350.3 MWh.
 
 \fig{tuning_lgbm.png}{Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.}{fig:tuning_lgbm}{0.95}
 
 Its validation MAE falls below the same-hour-yesterday baseline after about 60 trees and levels off after about 300, without rising again (\cref{fig:lgbm_curve}).
-For the final refit on the training and validation sets, which have about 20\% more hours, we scale the number of trees accordingly, from 1\,000 to 1\,201.
 
 \fig{lgbm_learning_curve.png}{Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.}{fig:lgbm_curve}{0.8}
 
@@ -139,9 +131,9 @@ For the final refit on the training and validation sets, which have about 20\% m
 
 All metrics are computed on the $n$ non-imputed hours of the evaluated period:
 \begin{align}
-  \mathrm{MAE}  &= \frac{1}{n}\sum_{t}|\hat{y}_t - y_t|, &
+  \mathrm{MAE}  &= \frac{1}{n}\sum_{t}|\hat{y}_t - y_t|, \\
   \mathrm{RMSE} &= \sqrt{\frac{1}{n}\sum_{t}(\hat{y}_t - y_t)^2}, \\
-  \mathrm{MAPE} &= \frac{100\%}{n}\sum_{t}\left|\frac{\hat{y}_t - y_t}{y_t}\right|, &
+  \mathrm{MAPE} &= \frac{100\%}{n}\sum_{t}\left|\frac{\hat{y}_t - y_t}{y_t}\right|, \\
   \mathrm{ME}   &= \frac{1}{n}\sum_{t}(\hat{y}_t - y_t).
 \end{align}
 MAE is our main metric, as it is in MWh and easy to interpret.
@@ -150,7 +142,7 @@ MAPE expresses the error relative to demand.
 The mean error (ME) shows systematic over-prediction (positive) or under-prediction (negative).
 We also report the \emph{improvement score} relative to the \emph{same hour yesterday} baseline,
 \begin{equation}
-  \mathrm{Skill} = 1 - \frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{yesterday}}},
+  \mathrm{Improvement} = 1 - \frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{yesterday}}},
 \end{equation}
-which is 0 for the baseline and positive for more accurate models; we use this baseline because it is the more accurate of the two on the validation set.
+which is 0 for the baseline and positive for more accurate models.
 Finally, we report the \emph{daily peak MAE}, the MAE on each complete local day's highest-demand hour, since peaks matter most for grid operators. Days with missing scored hours are excluded from this metric.

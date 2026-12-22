@@ -1132,8 +1132,6 @@ INPUT sections/05_results.tex
 INPUT ./sections/05_results.tex
 INPUT ./sections/05_results.tex
 INPUT sections/05_results.tex
-INPUT ./figures/forecast_normal_week.png
-INPUT figures/forecast_normal_week.png
 INPUT ./figures//forecast_normal_week.png
 INPUT ./figures//forecast_normal_week.png
 INPUT figures//forecast_normal_week.png
