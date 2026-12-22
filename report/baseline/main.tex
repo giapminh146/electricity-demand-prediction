@@ -1,0 +1,35 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage{indentfirst}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx,float,booktabs,array,tabularx,amsmath,amssymb}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+\usepackage{setspace}
+\onehalfspacing
+\graphicspath{{figures/}}
+\newcommand{\fig}[4]{\begin{figure}[H]\centering\includegraphics[width=#4\textwidth]{#1}\caption{#2}\label{#3}\end{figure}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{0.19\textheight}
+{\Large\bfseries Hourly Electricity Demand Forecasting\\[5pt] for New York City\par}
+\vspace{1.3cm}
+{\LARGE Baseline Models and Validation Analysis\par}
+\vspace{0.8cm}
+{\large Modeling and Results for the NYISO Zone J Dataset\par}
+\vfill
+{\large Data Science Project\par}
+{\normalsize Source: supplied project notebooks and processed datasets\par}
+\end{titlepage}
+
+\setcounter{chapter}{3}
+\chapter{Modeling}
+\input{sections/baseline_method}
+\chapter{Results and Discussion}
+\input{sections/baseline_results}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

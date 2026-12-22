@@ -1,0 +1,79 @@
+\section{Baseline Results and Discussion}
+\label{sec:bl_results}
+All numbers in this section are calculated by the revised \texttt{03\_baselines.ipynb} using the original project data. Scores share the same observed target mask within each split. Model parameters are frozen by validation before test evaluation. The test archive has already been examined during project development, so these results are retrospective rather than an independently blind final evaluation.
+
+\subsection{Validation and selection}
+\begin{table}[H]
+\centering\small
+\caption{Validation results (8,781 observed hours). Errors in MWh except MAPE and improvement (percent). Improvement is relative to daily persistence.}
+\label{tab:bl_val}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & MAE & RMSE & MAPE & ME & Impr. & Peak MAE \\
+\midrule
+Daily persistence & 323.81 & 473.70 & 5.50 & -0.62 & 0.00 & 403.98 \\
+Weekly persistence & 483.11 & 710.15 & 8.03 & -6.05 & -49.19 & 569.55 \\
+Mean of two lags & 329.64 & 471.00 & 5.52 & -3.33 & -1.80 & 402.75 \\
+OLS (38 features) & 265.62 & 371.55 & 4.54 & -19.09 & 17.97 & 296.37 \\
+Ridge (24 features) & 267.14 & 376.14 & 4.56 & -4.14 & 17.50 & 304.05 \\
+Ridge (38 features) & 265.62 & 371.51 & 4.54 & -18.88 & 17.97 & 296.42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Daily persistence is selected as the reference because it beats weekly persistence and the equal-weight mean by validation MAE. Ridge selects $\alpha=10$ without weather and $\alpha=1$ with issue-time weather. The full-feature Ridge validation MAE is 265.6184 against 265.6242 for OLS; the difference is negligible at this scale. Regularization is useful for coefficient stability but these results do not establish a meaningful gain in forecasting accuracy from Ridge over OLS.
+\fig{tuning_ridge.png}{Validation MAE for the Ridge hyperparameter grid. The conditional weather curve is not an operational model.}{fig:bl_tuning}{0.85}
+
+\subsection{Test performance}
+\begin{table}[H]
+\centering\small
+\caption{Operational baseline test results (16,615 observed hours). Units and reference as in Table~\ref{tab:bl_val}.}
+\label{tab:bl_test}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & MAE & RMSE & MAPE & ME & Impr. & Peak MAE \\
+\midrule
+Daily persistence & 368.50 & 537.43 & 6.15 & -1.70 & 0.00 & 428.87 \\
+Weekly persistence & 532.49 & 795.81 & 8.73 & 3.05 & -44.50 & 625.84 \\
+Mean of two lags & 369.22 & 532.28 & 6.09 & 0.67 & -0.20 & 426.92 \\
+OLS (38 features) & 305.97 & 435.67 & 5.09 & -24.40 & 16.97 & 343.04 \\
+Ridge (24 features) & 314.51 & 447.81 & 5.24 & -3.82 & 14.65 & 353.64 \\
+Ridge (38 features) & \textbf{305.95} & \textbf{435.63} & 5.09 & -24.18 & \textbf{16.97} & \textbf{343.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+Compared with daily persistence, full-feature Ridge reduces MAE by 62.55 MWh (16.97\%) and daily peak MAE by 85.87 MWh (20.02\%). The two-lag mean slightly worsens MAE relative to daily persistence but modestly improves RMSE and MAPE, suggesting a trade-off in the treatment of larger errors. Weekly persistence performs worst by all three aggregate accuracy measures. OLS and the full-feature Ridge are practically tied (0.016 MWh difference in MAE); statistical superiority is not demonstrated.
+\fig{baseline_comparison.png}{Validation and test MAE for the six operational baseline models.}{fig:bl_comparison}{0.88}
+
+\subsection{Feature and weather comparison}
+Adding 14 issue-time weather predictors to Ridge reduces test MAE from 314.51 to 305.95 MWh, an improvement of 2.72\% relative to the calendar-and-demand model. The comparison includes independently selected regularization strengths and therefore measures the benefit of the tuned feature-set pipelines, not the isolated effect of individual weather variables. The signed mean error becomes more negative, showing that smaller absolute error does not imply smaller bias.
+
+The conditional Ridge variant, using weather measured at the target hour, achieves validation MAE 184.81 MWh, RMSE 240.87 MWh and MAPE 3.23\% ($\alpha=1$). Relative to operational Ridge's validation MAE, the gap is 30.42\%. This is an illustration of the potential value of accurate weather information, not a valid day-ahead operational score. Real deployment would require weather forecasts available at issuance, including archived forecast vintages for a fair retrospective evaluation. No conditional test result is reported.
+
+\subsection{Missing-demand processing comparison}
+\begin{table}[H]
+\centering\small
+\caption{MAE (MWh) with causal historical-demand imputation policies; both preserve the original observed-target mask.}
+\label{tab:bl_fill}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Validation} & \multicolumn{2}{c}{Test} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & Forward & Seasonal & Forward & Seasonal \\
+\midrule
+Daily persistence & 323.81 & 323.88 & 368.50 & 367.11 \\
+Weekly persistence & 483.11 & 483.00 & 532.49 & 527.93 \\
+Mean of two lags & 329.64 & 329.66 & 369.22 & 366.98 \\
+Ridge (38 features) & 265.62 & 265.68 & 305.95 & 304.43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Seasonal filling improves the test MAE of all four evaluated pipelines, with the largest absolute gain for weekly persistence (4.56 MWh). For Ridge the reduction is 1.52 MWh, or 0.50\%, while validation MAE is marginally worse. Thus we retain the original forward-fill policy for the primary results rather than select preprocessing using test performance. The alternative is a sensitivity experiment only; it does not alter the original datasets or teammates' code.
+
+\subsection{Error structure and limitations}
+\fig{test_mae_by_hour.png}{MAE by New York local target hour on the observed test targets.}{fig:bl_hour}{0.88}
+Non-holiday Mondays and Saturdays account for 26.96\% of the scored hours but 40.00\% of daily persistence's total absolute error and 27.47\% for full-feature Ridge. This is consistent with the difficulty of predicting transitions between weekday and weekend demand schedules. Summer afternoons (June--August, 12:00--19:00 local time) account for 8.81\% of scored hours and 16.62\% of full-feature Ridge's absolute error, indicating a remaining weakness in high-demand conditions. These descriptive subgroup results do not establish causal effects.
+
+The models rely on historical demand availability and retrospective weather observations at or before the issue time. Data-release latency, upstream quality-control timing, forecast-vintage uncertainty and serially correlated error remain limitations. Neither a confidence interval nor a paired block-bootstrap significance test is provided, so tiny numerical differences should not be interpreted as reliable superiority. The test comparison covers only the six operational baselines; results for other team models are not re-estimated here.
+
+\subsection{Reproducibility}
+The notebook reads the original project inputs, retains the original chronological split and target mask, records the selected hyperparameters and software versions, and exports validation and test metrics, prediction-level evidence and plots to \texttt{results/baseline\_03/}. The accompanying evidence directory contains these exact run outputs. No shared utility, teammate notebook or input dataset is modified.

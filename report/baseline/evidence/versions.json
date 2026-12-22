@@ -1,0 +1,11 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "scikit_learn": "1.8.0",
+  "matplotlib": "3.10.8",
+  "observed_train": 43490,
+  "observed_validation": 8781,
+  "observed_test": 16615,
+  "audit_future_perturbations": 4
+}
