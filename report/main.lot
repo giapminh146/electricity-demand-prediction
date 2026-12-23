@@ -16,7 +16,7 @@
 \contentsline {table}{\numberline {5.2}{\ignorespaces Test results (2025-01-01 to 2026-11-28). Errors in MWh; best value per column in bold.\relax }}{20}{table.caption.37}%
 \contentsline {table}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by season. Winter is December--February, spring March--May, summer June--August and autumn September--November.\relax }}{24}{table.caption.43}%
 \contentsline {table}{\numberline {5.4}{\ignorespaces Test MAE (MWh) under difficult conditions. Hottest and coldest hours are defined by the observed temperature at the target hour.\relax }}{25}{table.caption.45}%
-\contentsline {table}{\numberline {5.5}{\ignorespaces Feature-group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.\relax }}{29}{table.caption.50}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Feature group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.\relax }}{29}{table.caption.50}%
 \contentsline {table}{\numberline {5.6}{\ignorespaces Sum of the mean absolute SHAP values per feature group.\relax }}{30}{table.caption.52}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
