@@ -1,7 +1,6 @@
 % =====================================================================
 % Chapter 3 - Exploratory Data Analysis (training set)
-% Numbers come from 02_eda.ipynb (training set only), except the 15-31 January
-% comparison of 2020 with 2019, computed separately from train.csv.
+% All numbers come from 02_eda.ipynb (training set only).
 % Figures: run that notebook once; it writes every PNG used below to report/figures/.
 % =====================================================================
 \chapter{Exploratory Data Analysis (Training Set)}
@@ -57,18 +56,18 @@ A model therefore needs the time of the year, which is the reason for the month 
 \fig{demand_timeseries.png}{Daily mean demand over the training period, with its 30-day moving average. The shaded window is the spring 2020 COVID-19 lockdown.}{fig:demand_ts}{0.95}
 
 \subsection{Level shifts: the COVID-19 lockdown}
+\label{sec:eda_covid}
 
 \Cref{fig:covid} compares each month of 2020 with the same month of 2019.
 Demand fell by up to 15\% in May 2020, the lowest point of the lockdown, and was still 7\% below 2019 in December.
-January 2020, before the lockdown, was already lower than January 2019: by 6\% over the same dates (15--31 January).
-The figure shows 8\% for this month because the training set starts on 14 January 2019, so it compares a full month with a partial one.
+January 2020, before the lockdown, was already 8\% below January 2019 (the training set starts on 14 January 2019, so the mean of that month covers 14--31 January only).
 Every month of 2020 was below 2019, so part of the gap is probably not due to the lockdown.
 Weather also differs between years, so to separate weather from level we fitted demand on cooling and heating degree-hours and compared the years at the same weather.
 After this adjustment demand is still 442\,MWh lower in 2020 and 329\,MWh lower in 2023 than in 2019 (raw gaps: 476 and 436\,MWh).
 We cannot tell from these data what caused these shifts.
 The practical consequence is that yearly levels are not constant, so a model should rely on recent demand (the 24\,h and 168\,h lags) rather than on a fixed yearly level.
 
-\fig{covid_dip.png}{Monthly mean demand in 2020 as a share of the same month in 2019.}{fig:covid}{0.9}
+\fig{covid_dip.png}{Monthly mean demand in 2020 as a share of the same month in 2019 (training set; January 2019 covers 14--31 January only).}{fig:covid}{0.9}
 
 \subsection{Daily and weekly cycles}
 
@@ -177,7 +176,7 @@ In this section the 38 features are used exactly as the models receive them, so 
 Past demand dominates: \texttt{demand\_lag\_24h} ($r = 0.91$) and \texttt{demand\_lag\_25h} ($r = 0.89$) come first.
 The best weather feature is \texttt{CDH} ($r = 0.76$) and the best calendar feature is \texttt{hour\_sin} ($|r| = 0.45$).
 Five features have almost no relation with demand on both the correlation and mutual information: \texttt{is\_holiday}, \texttt{day\_of\_week\_cos}, \texttt{precipitation}, \texttt{cloud\_cover} and \texttt{wind\_speed\_10m}.
-A near-zero correlation does not prove that a feature is useless: \texttt{is\_holiday} marks only 3\% of the hours, yet \cref{fig:holiday} shows a 7\% effect on those days.
+A near-zero correlation does not prove that a feature is useless: \texttt{is\_holiday} marks only 3\% of the hours, yet demand on weekday holidays is 7\% lower, and \cref{fig:holiday} shows a drop for most holidays.
 These weak features are candidates for the feature-set ablation, not for removal before it.
 
 \fig{feature_correlation.png}{Correlation of each feature with demand (training set). Bars: Pearson; diamonds: Spearman.}{fig:feat_corr}{0.85}
@@ -230,7 +229,7 @@ Tree models are insensitive to collinearity, but correlated features share their
     \midrule
     Seasonal variation is 68\% of the variance of daily demand; July is 53\% above April. & Month and day-of-year features are needed. & \cref{fig:demand_ts} \\
     \midrule
-    Demand shifted down after 2019 (up to $-15\%$ in May 2020), also after removing weather. & Yearly levels are not constant; rely on recent demand (24\,h and 168\,h lags). & \cref{fig:covid} \\
+    Demand shifted down after 2019 (up to $-15\%$ in May 2020), also after removing weather. & Yearly levels are not constant; rely on recent demand (24\,h and 168\,h lags). & \cref{fig:covid}, \cref{sec:eda_covid} \\
     \midrule
     Weekends are 9\% lower; the daily minimum is at 5 am and the peak at 6 pm; the summer peak is much sharper. & Hour, day type and season are essential and interact; non-linear models are expected to win. & \cref{fig:patterns} \\
     \midrule
