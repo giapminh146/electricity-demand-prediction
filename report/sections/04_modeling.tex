@@ -1,15 +1,17 @@
 % =====================================================================
 % Chapter 4 - Modeling
 % Owner: <name>
-% Already written: baselines, model descriptions, tuning procedure,
-% metrics. Owner: fill the tuning figures and the selected-values table,
-% and adjust the model list if the team changes it.
+% Baseline part (Sections 4.1-4.2, Ridge rows of Table 4.1) follows
+% 03_baselines.ipynb and results/baseline_03/.
+% Owner of RF / LightGBM: fill the tuning figures and the
+% selected-values table for your models.
 % =====================================================================
 \chapter{Modeling}
 \label{ch:modeling}
 
-We compare two naive baselines with four trained models of increasing complexity: we start from a plain linear model, add regularization, and then move to non-linear tree ensembles.
-This progression shows what each step adds in accuracy.
+Every forecast in this project is issued 24 hours before its target hour, so a predictor may only use information available at the issue time.
+We first establish a set of reference forecasts: three persistence rules that need no training, and three linear models that are trained on the project's features (\cref{sec:baselines}).
+The non-linear tree ensembles (\cref{sec:ml_models}) must beat these references to justify their complexity.
 
 \section{Baseline Models}
 \label{sec:baselines}
@@ -17,8 +19,9 @@ This progression shows what each step adds in accuracy.
 Naive forecasts are the standard reference in load forecasting. The first baseline assumes the next day's demand is the same as the previous day's demand. The second baseline follows the weekly routine but repeats older demand, so it is usually less accurate; the first is therefore the harder reference (\cref{sec:metrics}).
 They need no training:
 \begin{align}
-  \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \\
-  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}.
+  \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \label{eq:daily} \\
+  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}, \label{eq:weekly} \\
+  \text{Mean of two lags:}\quad \hat{y}_t &= \tfrac{1}{2}\left(y_{t-24} + y_{t-168}\right). \label{eq:mean}
 \end{align}
 
 \section{Machine Learning Models}
@@ -60,9 +63,11 @@ The selected configuration of each model (\cref{tab:hparams}) is then retrained 
     \toprule
     \textbf{Model} & \textbf{Hyperparameter} & \textbf{Selected value} \\
     \midrule
-    Linear regression & -- & -- \\
+    Persistence forecasts         & --       & -- \\
+    Linear regression             & --       & -- \\
     \midrule
-    Ridge         & $\alpha$ & \tbd \\
+    Ridge (calendar + demand)     & $\alpha$ & 10 \\
+    Ridge (+ issue-time weather)  & $\alpha$ & 1 \\
     \midrule
     Random Forest & Number of trees & 200 \\
                   & Share of features per split & 0.33 \\

@@ -3,6 +3,7 @@
 % Owner: <name>
 % Which experiment fills which table: see the checklist at the end of
 % the PDF (sections/zz_experiment_checklist.tex).
+% Baseline numbers come from results/baseline_03/ (03_baselines.ipynb).
 % Under every table/figure: 2-4 sentences on what it shows and why.
 % =====================================================================
 \chapter{Results and Discussion}
@@ -10,15 +11,16 @@
 
 \section{Model Performance}
 \label{sec:comparison}
-\todo{Compare models step by step: baselines $\rightarrow$ linear regression $\rightarrow$ Ridge (does regularization help?) $\rightarrow$ Random Forest and LightGBM (do non-linear models help?).}
+
+\subsection{Validation}
 
 \begin{table}[H]
   \centering
   \caption{Validation results with the selected hyperparameters.}
   \label{tab:val_results}
-  \begin{tabular}{l r r r}
+  \begin{tabular}{l r r r r r}
     \toprule
-    \textbf{Model} & \textbf{MAE (MWh)} & \textbf{RMSE (MWh)} & \textbf{MAPE (\%)} \\
+    \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE (\%)} & \textbf{ME} & \textbf{Peak MAE} \\
     \midrule
     Same hour yesterday & 324 & 474 & 5.50 \\
     Same hour last week & 483 & 710 & 8.03 \\
@@ -28,7 +30,26 @@
     LightGBM            & 228 & 350 & 3.79 \\
     \bottomrule
   \end{tabular}
+  \par\smallskip\footnotesize MAE, RMSE, ME and Peak MAE in MWh. $^\dagger$ Conditional diagnostic using weather measured at the target hour; not operational and not ranked.
 \end{table}
+
+\paragraph{Persistence.}
+Among the persistence forecasts, \emph{same hour yesterday} is the strongest on validation, with a MAE of 324~MWh (5.5\%).
+\emph{Same hour last week} is about 50\% worse (483~MWh): a week is long enough for the weather, and hence demand, to change substantially.
+Averaging the two lags reduces RMSE slightly (471 vs.\ 474~MWh) because it dampens the largest misses, but it does not reduce MAE.
+
+\paragraph{Linear models.}
+All three linear models beat every persistence forecast by a clear margin.
+Ridge (+ issue-time weather) reduces MAE by 18.0\% relative to daily persistence and by 45.0\% relative to weekly persistence, and the daily peak MAE drops from 404 to 296~MWh.
+Regularization does not help: with $\alpha=1$, Ridge gives the same result as ordinary linear regression to the first decimal place, and the validation curve is flat for every $\alpha \le 10$ (\cref{fig:tuning_ridge}).
+The training set is large compared with the number of features, so the OLS coefficients are already stable.
+Adding the issue-time weather features lowers MAE by only 1.5~MWh (267.1 $\rightarrow$ 265.6), because yesterday's weather is already largely reflected in yesterday's demand lags.
+
+\paragraph{Value of weather forecasts.}
+The conditional diagnostic shows what is lost by not knowing the target-hour weather: with the weather measured at the target hour, the same linear model reaches a MAE of 185~MWh, 30\% lower than the operational Ridge.
+This gap is an upper bound on the gain from a perfect day-ahead weather forecast and motivates the limitation discussed in \cref{sec:limitations}.
+
+\subsection{Test}
 
 \begin{table}[H]
   \centering
