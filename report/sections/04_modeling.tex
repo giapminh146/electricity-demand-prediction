@@ -64,8 +64,9 @@ The selected configuration of each model (\cref{tab:hparams}) is then retrained 
     \midrule
     Ridge         & $\alpha$ & \tbd \\
     \midrule
-    Random Forest & \tbd & \tbd \\
-                  & \tbd & \tbd \\
+    Random Forest & Number of trees & 200 \\
+                  & Share of features per split & 0.33 \\
+                  & Minimum hours per leaf & 5 \\
     \midrule
     LightGBM      & Number of trees & 1\,000 \\
                   & Learning rate & 0.03 \\
@@ -78,7 +79,9 @@ The selected configuration of each model (\cref{tab:hparams}) is then retrained 
 \subsection{Linear and Ridge Regression}
 \label{sec:tuning_linear}
 
-Linear regression has no hyperparameters.
+Linear regression has no hyperparameters, so it is trained once with all features.
+It reaches a validation MAE of 265.6 MWh and an RMSE of 371.6 MWh.
+
 For Ridge, we try a range of values of the penalty strength $\alpha$ and select the one with the lowest validation MAE (\cref{fig:tuning_ridge}).
 \todo{Owner: give the range of $\alpha$ tried and describe the curve.}
 
@@ -87,12 +90,36 @@ For Ridge, we try a range of values of the penalty strength $\alpha$ and select 
 \subsection{Random Forest}
 \label{sec:tuning_rf}
 
-Random Forest has many hyperparameters, so we tune only those that are likely to affect the results.
-For each of them, we train the model with several values while keeping the others fixed, and plot the validation MAE against the value (\cref{fig:tuning_rf}).
-The plots show how sensitive the model is to each hyperparameter, and we select the value with the lowest validation MAE, preferring the simpler setting when the difference is small.
-\todo{Owner: name the hyperparameters tuned and the values tried, and describe the curves.}
+We tune the three hyperparameters of Random Forest that are most likely to affect the results (\cref{tab:rf_space}).
+The number of trees determines how many predictions are averaged.
+The share of features per split is the part of the features that a tree may choose from at each split. A smaller share makes the trees less similar to each other.
+The minimum number of hours per leaf limits how detailed each tree can become, which reduces overfitting.
 
-\fig{tuning_rf.png}{Validation MAE of Random Forest for different hyperparameter values. One line per hyperparameter; the selected value is marked.}{fig:tuning_rf}{0.7}
+We vary one hyperparameter at a time and keep the other two at their default values.
+The default configuration has 100 trees, uses all features at each split and allows leaves with a single hour.
+For each hyperparameter, we select the value with the lowest validation MAE, and we then combine the three selected values into the final configuration.
+
+\begin{table}[H]
+  \centering
+  \caption{Values tried for Random Forest and the selected configuration.}
+  \label{tab:rf_space}
+  \begin{tabular}{l l l}
+    \toprule
+    \textbf{Hyperparameter} & \textbf{Values tried} & \textbf{Selected} \\
+    \midrule
+    Number of trees                & 50, 100, 200, 400        & 200 \\
+    Share of features per split    & 0.2, 0.33, 0.5, 0.75, 1.0 & 0.33 \\
+    Minimum hours per leaf         & 1, 3, 5, 10, 20, 50      & 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The validation MAE of all configurations tried lies between 230 and 239 MWh, so Random Forest is not very sensitive to these hyperparameters (\cref{fig:tuning_rf}).
+The error is highest with at least 50 hours per leaf, because the trees then become too simple.
+The share of features has the clearest benefit: using a third of the features instead of all of them lowers the validation MAE from 234.9 to 230.4 MWh.
+The final configuration reaches a validation MAE of 229.8 MWh and an RMSE of 353.2 MWh.
+
+\fig{tuning_rf.png}{Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE, and the dotted line is the validation MAE of linear regression.}{fig:tuning_rf}{0.95}
 
 \subsection{LightGBM}
 \label{sec:tuning_lgbm}
