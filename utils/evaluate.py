@@ -1,4 +1,6 @@
 """Score models next to the naive baselines: one function per table or plot."""
+import textwrap
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -213,24 +215,27 @@ def _heatmap(table, title, save=None, groups_as_rows=False):
     data = table if groups_as_rows else table.T
     values = data.to_numpy(float)
     n_rows, n_cols = data.shape
-    width = 1.6 * n_cols + 3.0 if groups_as_rows else max(7.0, 0.62 * n_cols + 3.5)
-    fig, ax = plt.subplots(figsize=(width, 0.32 * n_rows + 1.6 if groups_as_rows else 0.45 * n_rows + 1.8),
+    width = max(6.0, 0.95 * n_cols + 1.5) if groups_as_rows else max(7.0, 0.62 * n_cols + 3.5)
+    fig, ax = plt.subplots(figsize=(width, 0.27 * n_rows + 1.6 if groups_as_rows else 0.45 * n_rows + 1.8),
                            constrained_layout=True)
     im = ax.imshow(values, cmap="Blues", aspect="auto")
     if groups_as_rows:
         ax.xaxis.tick_top()
-    ax.set_xticks(range(n_cols), data.columns)
+    # long series names are split over two lines so that the columns can stay narrow
+    labels = [textwrap.fill(str(c), 10) for c in data.columns] if groups_as_rows else data.columns
+    ax.set_xticks(range(n_cols), labels)
     ax.set_yticks(range(n_rows), data.index)
     ax.set_title(title)
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
-    mid = np.nanmean(values)
     best = values.argmin(axis=1 if groups_as_rows else 0)   # winner within each group
     for i in range(n_rows):
         for j in range(n_cols):
             is_best = (best[i] == j) if groups_as_rows else (best[j] == i)
-            ax.text(j, i, f"{values[i, j]:.0f}", ha="center", va="center", fontsize=8,
-                    color="white" if values[i, j] > mid else "#191919",
+            r, g, b, _ = im.cmap(im.norm(values[i, j]))   # white text only on dark cells
+            dark = 0.299 * r + 0.587 * g + 0.114 * b < 0.5
+            ax.text(j, i, f"{values[i, j]:.0f}", ha="center", va="center", fontsize=10,
+                    color="white" if dark else "#191919",
                     fontweight="bold" if is_best else "normal")
             if is_best:
                 ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec="#191919", lw=1.5))

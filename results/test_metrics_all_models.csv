@@ -1,0 +1,7 @@
+,MAE,RMSE,MAPE (%),Mean error,Improvement (%),Peak MAE
+Linear regression,305.97,435.67,5.09,-24.4,16.97,343.04
+Ridge,305.95,435.63,5.09,-24.18,16.97,343.0
+Random Forest,267.09,398.77,4.37,-11.53,27.52,317.71
+LightGBM,273.62,407.34,4.44,-46.28,25.75,325.43
+Same hour yesterday,368.5,537.43,6.15,-1.7,0.0,428.87
+Same hour last week,532.49,795.81,8.73,3.05,-44.5,625.84

@@ -1,2 +1,2 @@
 ,MAE,RMSE,MAPE (%),Mean error,Improvement (%),Peak MAE
-Random Forest,229.76,353.17,3.84,-7.55,52.44,284.03
+Random Forest,229.76,353.17,3.84,-7.55,29.05,284.03

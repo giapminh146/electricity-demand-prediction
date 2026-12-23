@@ -1,0 +1,10 @@
+{
+  "python": "3.12.16",
+  "numpy": "1.26.4",
+  "pandas": "2.1.4",
+  "scikit_learn": "1.10.0",
+  "matplotlib": "3.11.2",
+  "observed_train": 43490,
+  "observed_validation": 8781,
+  "audit_future_perturbations": 4
+}
