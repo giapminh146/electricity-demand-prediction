@@ -95,7 +95,9 @@ The non-linear models receive the same 38 features as linear regression and Ridg
 
 \paragraph{Random Forest.}
 An ensemble of decision trees, each trained on a bootstrap sample of the data, whose predictions are averaged~\citep{randomforest}.
+At each split, a tree considers only a random subset of the features, which makes the trees less similar and their average more accurate.
 It is our first non-linear model: it captures non-linear effects and interactions between features without feature scaling.
+A single deep tree overfits the training data; averaging many trees and requiring a minimum number of samples per leaf reduce this.
 
 \paragraph{Gradient boosting (LightGBM).}
 An ensemble of trees built sequentially, each new tree correcting the errors of the previous ones~\citep{lightgbm}.
@@ -166,8 +168,9 @@ Random seeds are fixed for reproducibility.
     Ridge (calendar + demand)     & $\alpha$ & 10 \\
     Ridge (+ issue-time weather)  & $\alpha$ & 1 \\
     \midrule
-    Random Forest & \tbd & \tbd \\
-                  & \tbd & \tbd \\
+    Random Forest & \texttt{min\_samples\_leaf} & 5 \\
+                  & \texttt{max\_features} & 0.33 \\
+                  & \texttt{n\_estimators} & 200 \\
     \midrule
     LightGBM      & \tbd & \tbd \\
                   & \tbd & \tbd \\
