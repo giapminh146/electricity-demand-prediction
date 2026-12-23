@@ -1,45 +1,97 @@
 % =====================================================================
 % Chapter 4 - Modeling
 % Owner: <name>
-% Already written: baselines, model descriptions, tuning procedure,
-% metrics. Owner: fill the tuning figures and the selected-values table,
-% and adjust the model list if the team changes it.
+% Baseline part (Sections 4.1-4.2, Ridge rows of Table 4.1) follows
+% 03_baselines.ipynb and results/baseline_03/.
+% Owner of RF / LightGBM: fill the tuning figures and the
+% selected-values table for your models.
 % =====================================================================
 \chapter{Modeling}
 \label{ch:modeling}
 
-We compare two naive baselines with four trained models of increasing complexity: we start from a plain linear model, add regularization, and then move to non-linear tree ensembles.
-This progression shows what each step adds in accuracy.
+Every forecast in this project is issued 24 hours before its target hour, so a predictor may only use information available at the issue time.
+We first establish a set of reference forecasts: three persistence rules that need no training, and three linear models that are trained on the project's features (\cref{sec:baselines}).
+The non-linear tree ensembles (\cref{sec:ml_models}) must beat these references to justify their complexity.
 
 \section{Baseline Models}
 \label{sec:baselines}
 
+\subsection{Persistence forecasts}
+\label{sec:persistence}
+
 Naive forecasts are the standard reference in load forecasting: a model is only useful if it beats them.
-They need no training:
+They need no training and copy an earlier observation of the target series:
 \begin{align}
-  \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \\
-  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}.
+  \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \label{eq:daily} \\
+  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}, \label{eq:weekly} \\
+  \text{Mean of two lags:}\quad \hat{y}_t &= \tfrac{1}{2}\left(y_{t-24} + y_{t-168}\right). \label{eq:mean}
 \end{align}
-The second baseline also follows the weekly pattern and is used as the reference for the improvement score (\cref{sec:metrics}).
+Daily persistence \eqref{eq:daily} follows short-term changes such as a heatwave but copies the wrong day type on Mondays (from Sunday) and Saturdays (from Friday).
+Weekly persistence \eqref{eq:weekly} keeps the day type but reacts a week late to weather.
+Their mean \eqref{eq:mean} is a simple compromise between the two.
+The lags are counted in elapsed UTC hours, so the corresponding New York wall-clock hour can shift by one hour around daylight saving transitions.
+Missing lagged values are filled forward with the most recent valid observation (\cref{ch:data}).
+Weekly persistence is the reference of the improvement score (\cref{sec:metrics}).
+
+\subsection{Linear baselines}
+\label{sec:linear_baselines}
+
+The trained baselines are linear in the features.
+They show how much of the forecasting problem can be solved without modelling non-linear effects or interactions, and therefore how much the tree ensembles really add.
+
+\paragraph{Linear regression (OLS).}
+Ordinary least squares on all 38 features of the main feature set (\cref{tab:linear_variants}).
+It has no hyperparameters.
+
+\paragraph{Ridge regression.}
+Linear regression with an L2 penalty on the coefficients,
+\begin{equation}
+  \hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta}\; \sum_{t}\left(y_t - \beta_0 - \mathbf{x}_t^\top\boldsymbol\beta\right)^2 + \alpha \sum_{j}\beta_j^2 ,
+\end{equation}
+which shrinks the coefficients and keeps them stable when features are strongly correlated, as the demand lags are.
+We train two operational variants that differ only in their inputs (\cref{tab:linear_variants}):
+\begin{itemize}
+  \item \textbf{Ridge (calendar + demand)}: the 12 past-demand features and the 12 calendar features (24 in total), without any weather input.
+  \item \textbf{Ridge (+ issue-time weather)}: the full set of 38 features, adding the 14 weather features. These are historical weather values timestamped at or before the issue time, so they describe the weather of the day before the target, not of the target hour itself.
+\end{itemize}
+
+\paragraph{Conditional weather diagnostic.}
+A third Ridge model replaces the issue-time weather by the weather \emph{measured at the target hour}.
+This information is not available when the forecast is issued, so the model is not operational and is scored on validation only.
+It estimates an upper bound of what a perfect day-ahead weather forecast could add to a linear model.
+
+\begin{table}[H]
+  \centering
+  \caption{Inputs of the linear baselines. Feature groups are listed in \cref{app:features}.}
+  \label{tab:linear_variants}
+  \begin{tabular}{l c c c r}
+    \toprule
+    \textbf{Model} & \textbf{Past demand} & \textbf{Calendar} & \textbf{Weather} & \textbf{\#} \\
+    \midrule
+    Linear regression                    & \checkmark & \checkmark & issue time  & 38 \\
+    Ridge (calendar + demand)            & \checkmark & \checkmark & --          & 24 \\
+    Ridge (+ issue-time weather)         & \checkmark & \checkmark & issue time  & 38 \\
+    Ridge (target-time weather)$^\dagger$ & \checkmark & \checkmark & target hour & 38 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize $^\dagger$ Conditional diagnostic, not operational; validation only.
+\end{table}
+
+\paragraph{Preprocessing.}
+All linear models are a pipeline of a \texttt{StandardScaler} followed by the regression, so the features are standardized with statistics of the fitting data only.
+Hours whose target was imputed during cleaning (\texttt{demand\_is\_imputed}) are excluded from fitting and from scoring.
+Ridge is solved exactly with the SVD solver.
+
+\paragraph{Point-in-time audit.}
+The cleaning step of \cref{ch:data} detects spikes and stuck readings on the whole series, which could in principle leak information from after the issue time into the lag features.
+To check this, the baseline notebook rebuilds every past-demand and weather predictor from the raw archive using only data up to the forecast time: invalid values are discarded, a stuck reading is only flagged at its third identical consecutive value, and gaps are filled backward-looking.
+The rebuilt predictors match the processed ones on the training, validation and test splits up to a maximum absolute difference of $9.1\times10^{-13}$, and four checks that perturb future values leave past predictors unchanged.
+The features used by all models are therefore causal on this archive; whether the archive values themselves were published on time remains unverified.
 
 \section{Machine Learning Models}
 \label{sec:ml_models}
 
-All trained models receive the same 38 features, so differences in accuracy come from the models and not from their inputs.
-The models are introduced in order of increasing complexity.
-
-\paragraph{Linear regression.}
-Ordinary least squares regression, which predicts demand as a weighted sum of the features.
-It is the simplest trained model and serves as the reference for the others.
-Although linear, it can still represent the daily cycle (through the sine/cosine features) and the U-shaped temperature effect (through CDH and HDH).
-However, many of our features are strongly correlated (for example the demand lags), which can make its coefficients large and unstable.
-Some features are even exactly dependent (CDH minus HDH equals the temperature minus 18), so the least-squares solution is not unique; scikit-learn returns the minimum-norm solution, and we do not interpret individual coefficients.
-
-\paragraph{Ridge regression.}
-Linear regression with an L2 penalty $\alpha \sum_j \beta_j^2$ on the coefficients.
-The penalty shrinks the coefficients and keeps the model stable when features are correlated; comparing it with linear regression shows whether regularization helps.
-Features are standardized using statistics of the training data only.
-Like linear regression, Ridge cannot learn interactions between features, such as heat mattering more in the afternoon than at night.
+The non-linear models receive the same 38 features as linear regression and Ridge (+ issue-time weather), so differences in accuracy come from the models and not from their inputs.
 
 \paragraph{Random Forest.}
 An ensemble of decision trees, each trained on a bootstrap sample of the data, whose predictions are averaged~\citep{randomforest}.
@@ -54,21 +106,27 @@ It is usually the strongest model on tabular data of this kind and is expected t
 \section{Model Training and Tuning}
 \label{sec:tuning}
 
+The data is split chronologically: training from 15 January 2019 to 31 December 2023 (43\,490 observed hours), validation in 2024 (8\,781 observed hours) and test from 1 January 2025 to 28 November 2026 (16\,615 observed hours).
 All models are trained on the training set and compared on the validation set.
-Linear regression has no hyperparameters.
-For Ridge, the penalty strength $\alpha$ is chosen over a range of values.
-For Random Forest and LightGBM, which have many hyperparameters, we tune only those that are likely to affect the results.
+Persistence forecasts and linear regression have no hyperparameters.
+
+\paragraph{Ridge.}
+For each Ridge variant, $\alpha$ is chosen from $\{0.01, 0.1, 1, 10, 100, 1000\}$ by the unrounded validation MAE; ties are broken towards the smaller $\alpha$.
+The validation curves are flat for $\alpha \le 10$, where all values lie within 0.1~MWh, and rise only for $\alpha \ge 100$ (\cref{fig:tuning_ridge}).
+With more than 43\,000 training hours and 24--38 features, the penalty has little effect unless it is very strong.
+The selected values are $\alpha = 10$ for Ridge (calendar + demand) and $\alpha = 1$ for Ridge (+ issue-time weather) (\cref{tab:hparams}).
+The choices are frozen before the test set is loaded.
+
+\paragraph{Random Forest and LightGBM.}
+These models have many hyperparameters, so we tune only those that are likely to affect the results.
 For each of them, we train the model with several values while keeping the others fixed, and plot the validation MAE against the value (\cref{fig:tuning}).
-The plots show how sensitive each model is to each hyperparameter, and we select the value with the lowest validation MAE, preferring the simpler setting when the difference is small.
-The selected configuration of each model (\cref{tab:hparams}) is then retrained on the training and validation sets together and evaluated once on the test set.
+We select the value with the lowest validation MAE, preferring the simpler setting when the difference is small.
+\todo{Owner: name the hyperparameters tuned for each model and the values tried.}
+
+\paragraph{Final refit.}
+The selected configuration of each model (\cref{tab:hparams}) is retrained on the training and validation sets together (52\,271 observed hours) and evaluated once on the test set.
+No choice is made on test scores.
 Random seeds are fixed for reproducibility.
-
-For Random Forest, we tuned three hyperparameters: the minimum number of samples in a leaf (\texttt{min\_samples\_leaf} $\in \{1, 3, 5, 10, 20, 50\}$), the fraction of features considered at each split (\texttt{max\_features} $\in \{0.2, 0.33, 0.5, 0.75, 1.0\}$) and the number of trees (\texttt{n\_estimators} $\in \{50, 100, 200, 400\}$).
-While one hyperparameter varied, the others kept the scikit-learn defaults (100 trees, all features, leaves of one sample).
-We kept the value with the lowest validation MAE for each and combined them, which lowered the validation MAE from 235\,MWh (default settings) to 230\,MWh (\cref{fig:tuning_rf}).
-Most values differ by only 1 to 5\,MWh; only very large leaves (50 samples) and using all features clearly increase the error, so the selected configuration is one good choice rather than a clear optimum.
-
-\todo{Owner: name the hyperparameters tuned for Ridge and LightGBM and the values tried.}
 
 \begin{figure}[H]
   \centering
@@ -92,21 +150,23 @@ Most values differ by only 1 to 5\,MWh; only very large leaves (50 samples) and 
     \caption{LightGBM}
     \label{fig:tuning_lgbm}
   \end{subfigure}
-  \caption{Validation MAE for different hyperparameter values. One line per hyperparameter; the selected value is marked.}
+  \caption{Validation MAE for different hyperparameter values. For Ridge, one line per variant over $\alpha$ on a log scale; the dashed line is the conditional diagnostic.}
   \label{fig:tuning}
 \end{figure}
 
 \begin{table}[H]
   \centering
-  \caption{Selected hyperparameters (lowest validation MAE).}
+  \caption{Selected hyperparameters for the final refit.}
   \label{tab:hparams}
   \begin{tabular}{l l l}
     \toprule
     \textbf{Model} & \textbf{Hyperparameter} & \textbf{Selected value} \\
     \midrule
-    Linear regression & -- & -- \\
+    Persistence forecasts         & --       & -- \\
+    Linear regression             & --       & -- \\
     \midrule
-    Ridge         & $\alpha$ & \tbd \\
+    Ridge (calendar + demand)     & $\alpha$ & 10 \\
+    Ridge (+ issue-time weather)  & $\alpha$ & 1 \\
     \midrule
     Random Forest & \texttt{min\_samples\_leaf} & 5 \\
                   & \texttt{max\_features} & 0.33 \\
