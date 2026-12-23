@@ -52,13 +52,6 @@
   \end{figure}%
 }
 
-% ---------------------------------------------------------------
-% Toggle: show the experiment checklist (turn off before submitting)
-% ---------------------------------------------------------------
-\newif\ifshowplan
-\showplantrue
-% \showplanfalse
-
 \begin{document}
 
 \input{sections/00_cover}
@@ -87,9 +80,5 @@
 \appendix
 \input{sections/appendix_a_features}
 \input{sections/appendix_b_team}
-
-\ifshowplan
-  \input{sections/zz_experiment_checklist}
-\fi
 
 \end{document}

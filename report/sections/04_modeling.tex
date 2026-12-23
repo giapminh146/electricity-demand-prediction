@@ -1,17 +1,14 @@
 % =====================================================================
 % Chapter 4 - Modeling
 % Owner: <name>
-% Baseline part (Sections 4.1-4.2, Ridge rows of Table 4.1) follows
+% Baseline part (Sections 4.1-4.2) follows
 % 03_baselines.ipynb and results/baseline_03/.
-% Owner of RF / LightGBM: fill the tuning figures and the
-% selected-values table for your models.
 % =====================================================================
 \chapter{Modeling}
 \label{ch:modeling}
 
-Every forecast in this project is issued 24 hours before its target hour, so a predictor may only use information available at the issue time.
-We first establish a set of reference forecasts: three persistence rules that need no training, and three linear models that are trained on the project's features (\cref{sec:baselines}).
-The non-linear tree ensembles (\cref{sec:ml_models}) must beat these references to justify their complexity.
+We first define two baselines that need no training (\cref{sec:baselines}).
+The machine learning models (\cref{sec:ml_models}) must beat these baselines to justify their complexity.
 
 \section{Baseline Models}
 \label{sec:baselines}
@@ -20,8 +17,7 @@ Naive forecasts are the standard reference in load forecasting. The first baseli
 They need no training:
 \begin{align}
   \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \label{eq:daily} \\
-  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}, \label{eq:weekly} \\
-  \text{Mean of two lags:}\quad \hat{y}_t &= \tfrac{1}{2}\left(y_{t-24} + y_{t-168}\right). \label{eq:mean}
+  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}. \label{eq:weekly}
 \end{align}
 
 \section{Machine Learning Models}
@@ -33,18 +29,17 @@ The models are introduced in order of increasing complexity.
 \paragraph{Linear regression.}
 Ordinary least squares regression, which predicts demand as a weighted sum of the features.
 It is the simplest trained model and serves as the reference for the others.
-Although linear, it can still represent the daily cycle through the sine/cosine features and the U-shaped temperature effect through CDH and HDH.
 
 \paragraph{Ridge regression.}
 Linear regression with an L2 penalty $\alpha \sum_j \beta_j^2$ on the coefficients.
-The penalty shrinks the coefficients and keeps the model stable when features are correlated; comparing it with linear regression shows whether regularization helps.
+The penalty shrinks the coefficients and keeps the model stable when features are correlated. We compare it with linear regression to show whether regularization helps.
 
 \paragraph{Random Forest.}
 An ensemble of decision trees, each trained on a bootstrap sample of the data, whose predictions are averaged~\citep{randomforest}.
 It is our first non-linear model.
 
 \paragraph{Gradient boosting (LightGBM).}
-An ensemble of decision trees built one after another, each fitted to the errors of the trees before it. For this problem we use the LightGBM implementation~\citep{lightgbm} rather than another boosting library for two reasons.
+An ensemble of decision trees built one after another, each fitted to the errors of the trees before it. For this problem we use the LightGBM implementation~\citep{lightgbm} rather than another boosting for two reasons.
 First, its histogram-based, leaf-wise tree growth trains quickly, which makes a random search over many configurations affordable.
 Second, it handles categorical features directly, so the hour, day of the week and month need no one-hot encoding.
 Gradient boosting is usually among the strongest models on tabular data, so we expect it to perform best.
@@ -53,42 +48,19 @@ Gradient boosting is usually among the strongest models on tabular data, so we e
 \label{sec:tuning}
 
 All models are trained on the training set, and their hyperparameters are chosen by the validation MAE.
-The selected configuration of each model (\cref{tab:hparams}) is then retrained on the training and validation sets together and evaluated once on the test set, with fixed random seeds.
-
-\begin{table}[H]
-  \centering
-  \caption{Selected hyperparameters for each model.}
-  \label{tab:hparams}
-  \begin{tabular}{l l l}
-    \toprule
-    \textbf{Model} & \textbf{Hyperparameter} & \textbf{Selected value} \\
-    \midrule
-    Persistence forecasts         & --       & -- \\
-    Linear regression             & --       & -- \\
-    \midrule
-    Ridge (calendar + demand)     & $\alpha$ & 10 \\
-    Ridge (+ issue-time weather)  & $\alpha$ & 1 \\
-    \midrule
-    Random Forest & Number of trees & 200 \\
-                  & Share of features per split & 0.33 \\
-                  & Minimum hours per leaf & 5 \\
-    \midrule
-    LightGBM      & Number of trees & 1\,000 \\
-                  & Learning rate & 0.03 \\
-                  & Maximum leaves per tree & 15 \\
-                  & Minimum hours per leaf & 20 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+The selected configuration of each model is then retrained on the training and validation sets together and evaluated once on the test set, with fixed random seeds.
 
 \subsection{Linear and Ridge Regression}
 \label{sec:tuning_linear}
 
 Linear regression has no hyperparameters, so it is trained once with all features.
-It reaches a validation MAE of 265.6 MWh and an RMSE of 371.6 MWh.
+It reaches a validation MAE of 265.6 MWh.
 
-For Ridge, we try a range of values of the penalty strength $\alpha$ and select the one with the lowest validation MAE (\cref{fig:tuning_ridge}).
-\todo{Owner: give the range of $\alpha$ tried and describe the curve.}
+For Ridge, we try six values of the penalty strength $\alpha$: 0.01, 0.1, 1, 10, 100 and 1\,000.
+The validation MAE is almost the same for all values up to 10 and then rises, reaching 273.5 MWh at $\alpha = 1\,000$ (\cref{fig:tuning_ridge}).
+We select $\alpha = 1$, which has the lowest validation MAE (265.6 MWh).
+Regularization therefore brings almost no improvement over linear regression.
+A likely reason is that the training set is large compared with the number of features, so the coefficients are already stable without a penalty.
 
 \fig{tuning_ridge.png}{Validation MAE of Ridge for different values of the penalty strength $\alpha$. The selected value is marked.}{fig:tuning_ridge}{0.7}
 
@@ -122,9 +94,9 @@ For each hyperparameter, we select the value with the lowest validation MAE, and
 The validation MAE of all configurations tried lies between 230 and 239 MWh, so Random Forest is not very sensitive to these hyperparameters (\cref{fig:tuning_rf}).
 The error is highest with at least 50 hours per leaf, because the trees then become too simple.
 The share of features has the clearest benefit: using a third of the features instead of all of them lowers the validation MAE from 234.9 to 230.4 MWh.
-The final configuration reaches a validation MAE of 229.8 MWh and an RMSE of 353.2 MWh.
+The final configuration reaches a validation MAE of 229.8 MWh.
 
-\fig{tuning_rf.png}{Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE, and the dotted line is the validation MAE of linear regression.}{fig:tuning_rf}{0.95}
+\fig{tuning_rf.png}{Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE.}{fig:tuning_rf}{0.95}
 
 \subsection{LightGBM}
 \label{sec:tuning_lgbm}
@@ -150,7 +122,7 @@ All other hyperparameters keep their default values, and the loss function is th
 \end{table}
 
 The validation MAE of the trials ranges from 228 to 244 MWh (\cref{fig:tuning_lgbm}).
-The selected configuration reaches a validation MAE of 228.0 MWh, and a RMSE of 350.3 MWh.
+The selected configuration reaches a validation MAE of 228.0 MWh.
 
 \fig{tuning_lgbm.png}{Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.}{fig:tuning_lgbm}{0.95}
 
