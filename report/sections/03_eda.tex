@@ -1,7 +1,7 @@
 % =====================================================================
 % Chapter 3 - Exploratory Data Analysis (training set)
-% Draft to replace report/sections/03_eda.tex.
-% All numbers come from 02_eda_local.ipynb (training set only).
+% Numbers come from 02_eda.ipynb (training set only), except the 15-31 January
+% comparison of 2020 with 2019, computed separately from train.csv.
 % Figures: run that notebook once; it writes every PNG used below to report/figures/.
 % =====================================================================
 \chapter{Exploratory Data Analysis (Training Set)}
@@ -60,7 +60,9 @@ A model therefore needs the time of the year, which is the reason for the month 
 
 \Cref{fig:covid} compares each month of 2020 with the same month of 2019.
 Demand fell by up to 15\% in May 2020, the lowest point of the lockdown, and was still 7\% below 2019 in December.
-The figure also shows that January 2020, before the lockdown, was already 8\% below January 2019, and that every month of 2020 was lower, so part of the gap is not due to the lockdown.
+January 2020, before the lockdown, was already lower than January 2019: by 6\% over the same dates (15--31 January).
+The figure shows 8\% for this month because the training set starts on 14 January 2019, so it compares a full month with a partial one.
+Every month of 2020 was below 2019, so part of the gap is probably not due to the lockdown.
 Weather also differs between years, so to separate weather from level we fitted demand on cooling and heating degree-hours and compared the years at the same weather.
 After this adjustment demand is still 442\,MWh lower in 2020 and 329\,MWh lower in 2023 than in 2019 (raw gaps: 476 and 436\,MWh).
 We cannot tell from these data what caused these shifts.
@@ -131,7 +133,7 @@ Heating degree-hours correlate weakly with demand at any base (best $r = 0.12$).
 
 \subsection{Response by season and hour of the day}
 
-The left panel of \cref{fig:temp_season} shows that the response is strongly seasonal: in summer, demand rises by about 288\,MWh for each degree above 14\,$^\circ$C, while in winter temperature explains little (correlation $-0.12$, and only +17\,MWh per degree below 14\,$^\circ$C).
+The left panel of \cref{fig:temp_season} shows that the response is strongly seasonal: in summer, demand rises by about 288\,MWh for each degree above 13.5\,$^\circ$C, while in winter temperature explains little (correlation $-0.12$, and only +17\,MWh per degree below 13.5\,$^\circ$C).
 The right panel shows that the summer slope also depends on the hour, from 242\,MWh per degree at 5 am to 336\,MWh per degree at 8 pm.
 Weather effects are therefore interactions of temperature with season and hour; tree models can learn them directly, whereas a linear model cannot, and we expect weather features to help mainly in summer.
 
@@ -206,7 +208,8 @@ We list this as a limitation (\cref{sec:limitations}) and a direction for future
 \Cref{fig:collinear} shows that many features describe the same quantity in several ways: lags and rolling statistics of demand, the temperature and its lags, and \texttt{month} with \texttt{day\_of\_year}.
 Of the 703 pairs of features, 13 have $|r| > 0.95$ (for example \texttt{month} and \texttt{day\_of\_year}, $r = 0.996$).
 In addition, one dependency is exact: $\texttt{temperature\_2m} = 18 + \texttt{CDH} - \texttt{HDH}$, so the standardized feature matrix has rank 37 for 38 features, and without \texttt{HDH} its condition number is 157 (values above about 30 are often considered problematic).
-Plain linear regression thus has no unique solution and unstable coefficients, which justifies Ridge regression as the next step.
+The coefficients of plain linear regression are thus not unique and are unstable, which motivates Ridge regression as the next step.
+This concerns the coefficients rather than the forecasts: collinearity alone does not make the predictions worse, so Ridge is not necessarily more accurate (\cref{ch:results}).
 Tree models are insensitive to collinearity, but correlated features share their importance, which must be kept in mind when reading SHAP values.
 
 \fig{feature_collinearity.png}{Correlation between the 38 features, grouped as demand, calendar and weather features.}{fig:collinear}{0.75}
@@ -243,7 +246,7 @@ Tree models are insensitive to collinearity, but correlated features share their
     \midrule
     The 24-hour delay costs little in overall correlation (CDH 0.759 vs 0.792) but hides the change since yesterday ($+0.50$ vs $-0.12$). & Expect modest gains from weather features; real forecasts of the target-hour weather could add the missing signal. & \cref{fig:weather_delay,fig:change} \\
     \midrule
-    13 feature pairs have $|r| > 0.95$ and $\texttt{temperature\_2m} = 18 + \texttt{CDH} - \texttt{HDH}$. & Linear regression is unstable; Ridge is justified; read SHAP values with care. & \cref{fig:collinear} \\
+    13 feature pairs have $|r| > 0.95$ and $\texttt{temperature\_2m} = 18 + \texttt{CDH} - \texttt{HDH}$. & Linear regression coefficients are unstable (not necessarily its forecasts); Ridge stabilizes them; read SHAP values with care. & \cref{fig:collinear} \\
     \bottomrule
   \end{tabularx}
 \end{table}
