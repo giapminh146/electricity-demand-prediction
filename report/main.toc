@@ -21,46 +21,61 @@
 \contentsline {section}{\numberline {2.4}Data Splitting Strategy}{9}{section.2.4}%
 \contentsline {section}{\numberline {2.5}Final Dataset Overview}{10}{section.2.5}%
 \contentsline {chapter}{\numberline {3}Exploratory Data Analysis (Training Set)}{12}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Temporal Demand Patterns}{12}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Weather--Demand Relationship}{13}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Feature--Target Correlation Analysis}{13}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Summary of Insights}{14}{section.3.4}%
-\contentsline {chapter}{\numberline {4}Modeling}{15}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Baseline Models}{15}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Machine Learning Models}{15}{section.4.2}%
-\contentsline {paragraph}{Linear regression.}{15}{section*.26}%
-\contentsline {paragraph}{Ridge regression.}{15}{section*.27}%
-\contentsline {paragraph}{Random Forest.}{16}{section*.28}%
-\contentsline {paragraph}{Gradient boosting (LightGBM).}{16}{section*.29}%
-\contentsline {section}{\numberline {4.3}Model Training and Tuning}{16}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Linear and Ridge Regression}{16}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Random Forest}{17}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}LightGBM}{17}{subsection.4.3.3}%
-\contentsline {section}{\numberline {4.4}Evaluation Metrics}{19}{section.4.4}%
-\contentsline {chapter}{\numberline {5}Results and Discussion}{20}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Model Performance}{20}{section.5.1}%
-\contentsline {subsection}{\numberline {5.1.1}Model Selection on the Validation Set}{20}{subsection.5.1.1}%
-\contentsline {subsection}{\numberline {5.1.2}Test Set Results}{21}{subsection.5.1.2}%
-\contentsline {paragraph}{Baselines.}{21}{section*.38}%
-\contentsline {paragraph}{Linear regression and Ridge.}{21}{section*.39}%
-\contentsline {paragraph}{Random Forest.}{21}{section*.40}%
-\contentsline {paragraph}{LightGBM.}{21}{section*.41}%
-\contentsline {paragraph}{Comparison with the validation set.}{22}{section*.42}%
-\contentsline {section}{\numberline {5.2}Key Findings and Error Analysis}{22}{section.5.2}%
-\contentsline {paragraph}{Example of a typical week.}{22}{section*.43}%
-\contentsline {subsection}{\numberline {5.2.1}Errors over the Day and the Week}{23}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}Consistency across Seasons and Months}{25}{subsection.5.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}Weather-Driven Errors}{26}{subsection.5.2.3}%
-\contentsline {section}{\numberline {5.3}Feature Importance and Ablation}{29}{section.5.3}%
-\contentsline {subsection}{\numberline {5.3.1}Feature Group Ablation}{30}{subsection.5.3.1}%
-\contentsline {subsection}{\numberline {5.3.2}SHAP Feature Importance}{30}{subsection.5.3.2}%
-\contentsline {section}{\numberline {5.4}Limitations}{32}{section.5.4}%
-\contentsline {chapter}{\numberline {6}Conclusion and Future Work}{33}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Conclusion}{33}{section.6.1}%
-\contentsline {paragraph}{RQ1: How accurate are the forecasts?}{33}{section*.58}%
-\contentsline {paragraph}{RQ2: Which feature group contributes most?}{33}{section*.59}%
-\contentsline {paragraph}{Where the model still struggles.}{33}{section*.60}%
-\contentsline {section}{\numberline {6.2}Future Work}{34}{section.6.2}%
-\contentsline {chapter}{References}{35}{section*.61}%
-\contentsline {chapter}{\numberline {A}Full Feature List}{36}{appendix.A}%
-\contentsline {chapter}{\numberline {B}Team Contributions}{38}{appendix.B}%
+\contentsline {section}{\numberline {3.1}Summary of the Features}{12}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Temporal Demand Patterns}{13}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Long-term level and seasonality}{13}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Level shifts: the COVID-19 lockdown}{14}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Daily and weekly cycles}{14}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Holidays}{15}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Autocorrelation}{16}{subsection.3.2.5}%
+\contentsline {section}{\numberline {3.3}Weather--Demand Relationship}{16}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Temperature and demand}{16}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Response by season and hour of the day}{17}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Heat accumulation}{18}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Other weather variables}{18}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Delayed response to temperature}{19}{subsection.3.3.5}%
+\contentsline {section}{\numberline {3.4}Feature--Target Correlation Analysis}{20}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Correlation of each feature with demand}{20}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Cost of the 24-hour delay of the weather features}{21}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}What can correct the errors of ``same hour yesterday''?}{22}{subsection.3.4.3}%
+\contentsline {subsection}{\numberline {3.4.4}Collinearity between features}{23}{subsection.3.4.4}%
+\contentsline {section}{\numberline {3.5}Summary of Insights}{24}{section.3.5}%
+\contentsline {chapter}{\numberline {4}Modeling}{26}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Baseline Models}{26}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Machine Learning Models}{26}{section.4.2}%
+\contentsline {paragraph}{Linear regression.}{26}{section*.37}%
+\contentsline {paragraph}{Ridge regression.}{26}{section*.38}%
+\contentsline {paragraph}{Random Forest.}{27}{section*.39}%
+\contentsline {paragraph}{Gradient boosting (LightGBM).}{27}{section*.40}%
+\contentsline {section}{\numberline {4.3}Model Training and Tuning}{27}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Linear and Ridge Regression}{27}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Random Forest}{28}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}LightGBM}{28}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Evaluation Metrics}{30}{section.4.4}%
+\contentsline {chapter}{\numberline {5}Results and Discussion}{31}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Model Performance}{31}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Model Selection on the Validation Set}{31}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Test Set Results}{32}{subsection.5.1.2}%
+\contentsline {paragraph}{Baselines.}{32}{section*.49}%
+\contentsline {paragraph}{Linear regression and Ridge.}{32}{section*.50}%
+\contentsline {paragraph}{Random Forest.}{32}{section*.51}%
+\contentsline {paragraph}{LightGBM.}{32}{section*.52}%
+\contentsline {paragraph}{Comparison with the validation set.}{33}{section*.53}%
+\contentsline {section}{\numberline {5.2}Key Findings and Error Analysis}{33}{section.5.2}%
+\contentsline {paragraph}{Example of a typical week.}{33}{section*.54}%
+\contentsline {subsection}{\numberline {5.2.1}Errors over the Day and the Week}{34}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Consistency across Seasons and Months}{36}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Weather-Driven Errors}{37}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Feature Importance and Ablation}{40}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Feature Group Ablation}{41}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}SHAP Feature Importance}{41}{subsection.5.3.2}%
+\contentsline {section}{\numberline {5.4}Limitations}{43}{section.5.4}%
+\contentsline {chapter}{\numberline {6}Conclusion and Future Work}{44}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Conclusion}{44}{section.6.1}%
+\contentsline {paragraph}{RQ1: How accurate are the forecasts?}{44}{section*.69}%
+\contentsline {paragraph}{RQ2: Which feature group contributes most?}{44}{section*.70}%
+\contentsline {paragraph}{Where the model still struggles.}{44}{section*.71}%
+\contentsline {section}{\numberline {6.2}Future Work}{45}{section.6.2}%
+\contentsline {chapter}{References}{46}{section*.72}%
+\contentsline {chapter}{\numberline {A}Full Feature List}{47}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Team Contributions}{49}{appendix.B}%
