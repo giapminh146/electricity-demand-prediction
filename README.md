@@ -1,36 +1,45 @@
-# electricity-demand-prediction
+# NYC Electricity Demand Forecasting
 
-Hourly electricity demand forecasting for New York City (NYISO Zone J), using EIA demand data and Open-Meteo weather data.
+Forecasts the hourly electricity demand of New York City (NYISO Zone J) 24 hours ahead, using past demand (EIA), weather (Open-Meteo) and calendar features.
+
+## Results
+
+Test set, January 2025 to November 2026:
+
+| Model | MAE (MWh) | MAPE (%) |
+|---|---|---|
+| Same hour last week (baseline) | 532 | 8.73 |
+| Same hour yesterday (baseline) | 369 | 6.15 |
+| Linear regression / Ridge | 306 | 5.09 |
+| Random Forest | 267 | 4.37 |
+| LightGBM (final model, chosen on validation) | 274 | 4.44 |
 
 ## Setup
 
 ```bash
-pip install -r requirements.txt
-cp .env.example .env   # then set EIA_API_KEY (free: https://www.eia.gov/opendata/register.php)
+pip install -r requirements.txt   # Python 3.12
 ```
 
-Run [`01_data_collection_and_cleaning.ipynb`](01_data_collection_and_cleaning.ipynb). It downloads raw data to `data/raw/` and writes the cleaned dataset and `train.csv` / `val.csv` / `test.csv` to `data/processed/`.
+The data is included in the repo. Only notebook 01 needs an EIA API key: copy `.env.example` to `.env` and set `EIA_API_KEY` ([free registration](https://www.eia.gov/opendata/register.php)).
 
-## Report (LaTeX)
+## Notebooks
 
-Source is in [`report/`](report/); chapter assignments and writing rules are in [`report/README.md`](report/README.md).
+Run them from the project root, in order:
 
-Install (Ubuntu/WSL):
+| Notebook | Purpose |
+|---|---|
+| `01_data_preparation` | Download and clean the data, build the features, split by time |
+| `02_eda` | Explore the training set |
+| `03_baselines_and_ridge` | Naive baselines and Ridge tuning |
+| `04_linear_regression` | Linear regression |
+| `05_random_forest` | Random Forest tuning |
+| `06_lightgbm` | LightGBM tuning |
+| `07_test_evaluation` | Test scores, error analysis, ablation and SHAP |
 
-```bash
-sudo apt install texlive-latex-extra texlive-fonts-recommended texlive-bibtex-extra texlive-lang-other latexmk
-```
+## Folders
 
-Build `report/main.pdf`:
-
-```bash
-cd report
-latexmk -pdf main.tex   # latexmk -c removes build files
-```
-
-Or upload a zip of `report/` to [Overleaf](https://www.overleaf.com) (New Project → Upload Project).
-
-Notes:
-- Missing figures in `report/figures/` show as gray placeholders; see `report/figures/README.md` for expected names.
-- Ask before adding new LaTeX packages to `main.tex`.
-- `Encoding scheme T5 unknown` → install `texlive-lang-other`. `??` or `[?]` in the PDF → run `latexmk` again.
+- `data/`: raw downloads and processed datasets
+- `utils/`: shared code for loading data, metrics and plots
+- `params/`: selected hyperparameters of each model
+- `results/`: metrics and predictions
+- `report/`: LaTeX report ([PDF](report/main.pdf), [how to build it](report/README.md))
