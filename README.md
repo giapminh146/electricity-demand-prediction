@@ -42,4 +42,16 @@ Run them from the project root, in order:
 - `utils/`: shared code for loading data, the naive baselines, metrics and plots
 - `params/`: selected hyperparameters of each model
 - `results/`: metrics and predictions
-- `report/`: LaTeX report ([PDF](report/main.pdf), [how to build it](report/README.md))
+- `report/`: LaTeX report
+
+## Report
+
+The compiled report is [`report/main.pdf`](report/main.pdf). To rebuild it on Ubuntu/WSL:
+
+```bash
+sudo apt install latexmk texlive-latex-extra texlive-fonts-recommended texlive-bibtex-extra texlive-lang-other
+cd report
+latexmk -pdf main.tex
+```
+
+Or upload the `report/` folder as a zip to [Overleaf](https://www.overleaf.com). Writing rules are in [`report/README.md`](report/README.md).
