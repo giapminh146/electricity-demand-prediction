@@ -6,41 +6,10 @@
 \chapter{Exploratory Data Analysis (Training Set)}
 \label{ch:eda}
 
-This chapter summarizes the 38 features, the main patterns of demand and the relationship between each group of features and the target.
+This chapter explores the patterns of demand and its relationship with the weather and with our features.
 All analyses use the training set only (\cref{tab:split}), so that no information from the validation or test periods influences our modelling choices.
-The training set holds 43\,493 consecutive hours (2019-01-14 19:00 to 2023-12-31 23:00, New York time).
 Demand has a mean of 5\,634\,MWh, a median of 5\,488\,MWh and a right skew (0.97), because a few very hot hours reach up to 10\,830\,MWh.
-
-Two points about the scale and the weather data matter for the rest of the chapter.
-First, the right yardstick for a 24-hour-ahead forecast is the error of the \emph{same hour yesterday} baseline, which has an MAE of 336\,MWh on the training set; the average change between two consecutive hours (160\,MWh) only describes how smooth the series is.
-Second, the weather features of the dataset hold the weather of hour $t-24$, the latest information available when the forecast is issued (\cref{sec:availability}).
-To describe the physical link between weather and demand (\cref{sec:eda_weather}), we use the observed weather of the same hour $t$, rebuilt from the raw weather table; in \cref{sec:eda_corr} we use the features exactly as the models receive them and measure what the 24-hour delay costs.
-
-\section{Summary of the Features}
-\label{sec:eda_features}
-
-\Cref{tab:eda_features} summarizes the three feature groups of \cref{tab:feature_groups} by their relation with demand.
-We measure the relation with the Pearson correlation, which captures linear association, and with mutual information, which also captures non-linear association; both are averaged over the features of the group.
-
-\begin{table}[H]
-  \centering
-  \caption{Feature groups and their relation with demand (training set).}
-  \label{tab:eda_features}
-  \begin{tabularx}{\textwidth}{l c r r X}
-    \toprule
-    \textbf{Group} & \textbf{Count} & \textbf{Mean $|r|$} & \textbf{Mean MI} & \textbf{Strongest feature (correlation $r$)} \\
-    \midrule
-    Historical demand & 12 & 0.76 & 0.58 & \texttt{demand\_lag\_24h} (+0.91) \\
-    Calendar          & 12 & 0.20 & 0.15 & \texttt{hour\_sin} ($-$0.45) \\
-    Weather           & 14 & 0.37 & 0.25 & \texttt{CDH} (+0.76) \\
-    \bottomrule
-  \end{tabularx}
-  \par\smallskip\footnotesize MI: mutual information (in nats), computed on a random sample of 10\,000 training hours.
-\end{table}
-
-\Cref{tab:eda_features} shows that past demand carries by far the most information, followed by weather and then the calendar.
-This ordering is a first answer to RQ2, and the ablation study of \cref{ch:results} tests it with trained models.
-A low average does not mean a useless group: calendar features are weak one by one, but they describe the day type, which decides when a persistence forecast fails (\cref{sec:eda_corr}).
+As a reference for the rest of the chapter, the \emph{same hour yesterday} baseline has an MAE of 336\,MWh on the training set.
 
 \section{Temporal Demand Patterns}
 \label{sec:eda_temporal}
@@ -55,19 +24,10 @@ A model therefore needs the time of the year, which is the reason for the month 
 
 \fig{demand_timeseries.png}{Daily mean demand over the training period, with its 30-day moving average. The shaded window is the spring 2020 COVID-19 lockdown.}{fig:demand_ts}{0.95}
 
-\subsection{Level shifts: the COVID-19 lockdown}
-\label{sec:eda_covid}
-
-\Cref{fig:covid} compares each month of 2020 with the same month of 2019.
-Demand fell by up to 15\% in May 2020, the lowest point of the lockdown, and was still 7\% below 2019 in December.
-January 2020, before the lockdown, was already 8\% below January 2019 (the training set starts on 14 January 2019, so the mean of that month covers 14--31 January only).
-Every month of 2020 was below 2019, so part of the gap is probably not due to the lockdown.
-Weather also differs between years, so to separate weather from level we fitted demand on cooling and heating degree-hours and compared the years at the same weather.
-After this adjustment demand is still 442\,MWh lower in 2020 and 329\,MWh lower in 2023 than in 2019 (raw gaps: 476 and 436\,MWh).
-We cannot tell from these data what caused these shifts.
-The practical consequence is that yearly levels are not constant, so a model should rely on recent demand (the 24\,h and 168\,h lags) rather than on a fixed yearly level.
-
-\fig{covid_dip.png}{Monthly mean demand in 2020 as a share of the same month in 2019 (training set; January 2019 covers 14--31 January only).}{fig:covid}{0.9}
+The yearly level is not constant either.
+Demand fell by up to 15\% in May 2020, during the COVID-19 lockdown, compared with the same month of 2019.
+After adjusting for the weather, demand was still 442\,MWh lower in 2020 and 329\,MWh lower in 2023 than in 2019.
+A model should therefore rely on recent demand rather than on a fixed yearly level.
 
 \subsection{Daily and weekly cycles}
 
@@ -97,6 +57,8 @@ These cycles also explain why \emph{same hour yesterday} fails on Mondays and Sa
   \label{fig:patterns}
 \end{figure}
 
+Because of these cycles, demand is strongly correlated with itself 24 hours ($r = 0.91$) and 168 hours ($r = 0.83$) earlier, which motivates the daily and weekly lags.
+
 \subsection{Holidays}
 
 \Cref{fig:holiday} compares the daily mean demand of each holiday with the same weekday in the two weeks before and after.
@@ -106,14 +68,6 @@ Holidays cover only about 3\% of all hours, so they carry little weight in a fit
 This figure is not adjusted for weather, so single holidays are noisy and the overall pattern matters more than any one bar.
 
 \fig{holiday_effect.png}{Difference in daily mean demand on holidays and on neighbouring days, in \%. Christmas Eve, December 26 and the day after Thanksgiving are not federal holidays and are not flagged in the dataset.}{fig:holiday}{0.9}
-
-\subsection{Autocorrelation}
-
-\Cref{fig:acf} shows the correlation of demand with itself shifted by $k$ hours.
-It peaks at every multiple of 24 hours: $r = 0.91$ at 24\,h, 0.82 at 48\,h and 0.83 at 168\,h (one week), and falls to 0.37 at 12\,h, when the day and the night are opposite.
-Hence the lags of 24\,h and 168\,h are the key demand features, and the lags up to 336\,h are enough; no lag shorter than 24\,h may be used, because it would not be available at forecast time.
-
-\fig{acf_demand.png}{Autocorrelation of hourly demand for lags up to two weeks.}{fig:acf}{0.9}
 
 \section{Weather--Demand Relationship}
 \label{sec:eda_weather}
@@ -138,32 +92,12 @@ Weather effects are therefore interactions of temperature with season and hour; 
 
 \fig{temp_response_season.png}{Left: median demand by temperature in each season. Right: slope of summer demand against the cooling need, by hour of the day.}{fig:temp_season}{0.95}
 
-\subsection{Heat accumulation}
+\subsection{Other weather effects}
 
-Buildings heat up over several days, so a third hot day in a row may need more cooling than the first one at the same temperature.
-We selected the 89 weekdays whose maximum temperature reached 30\,$^\circ$C and compared the daily mean demand of the 27 that were the third or later hot day in a row with the others at the same mean temperature (\cref{fig:heatwave}).
-The third and later days have 261\,MWh higher demand, with a 95\% interval of $\pm$193\,MWh.
-The interval is wide because there are few hot days, and consecutive days are not independent, so the true uncertainty is larger.
-The result suggests that the weather of the previous days matters, which the rolling CDH feature and the demand lags partly capture.
-
-\fig{heatwave_effect.png}{Daily demand and daily mean temperature on hot weekdays. The lines are a linear fit with a separate level for the third and later hot days.}{fig:heatwave}{0.7}
-
-\subsection{Other weather variables}
-
-\Cref{fig:other_weather} asks whether humidity, sun, clouds, wind and rain still relate to demand after the effect of temperature and hour of the day is removed (we subtract the mean demand of each temperature--hour cell).
-In summer weekday afternoons, where weather matters most, the strongest remaining signals are the dew point ($r = +0.59$) and the relative humidity ($r = +0.58$), so humidity adds information beyond temperature.
-Precipitation ($r = +0.26$) and cloud cover ($r = +0.21$) keep some signal in the same period, whereas over all hours wind speed, cloud cover and precipitation are almost unrelated to demand (raw $|r| \le 0.03$).
-We therefore keep the humidity features, and treat wind speed as the first candidate to drop, but do not remove precipitation and cloud cover before the ablation study.
-
-\fig{other_weather.png}{Correlation of other weather variables with demand: raw, after removing temperature and hour of the day, and in summer weekday afternoons only.}{fig:other_weather}{0.85}
-
-\subsection{Delayed response to temperature}
-
-\Cref{fig:temp_delay} shows that, once the daily cycle is removed, summer demand correlates best with the temperature 3 hours earlier ($r = 0.86$, against 0.85 for the same hour) and with the mean temperature of the last 12 hours ($r = 0.89$).
-Demand thus follows a smoothed temperature rather than the instantaneous value, which supports the 24-hour rolling means of CDH and HDH.
-The gains are small, about 0.04, so the two lagged temperature features are expected to add little to the current temperature; the ablation study will confirm this.
-
-\fig{temp_delay.png}{Left: correlation of demand with the temperature $k$ hours earlier. Right: correlation with the mean temperature of the last $w$ hours. The daily cycle is removed in the adjusted curves.}{fig:temp_delay}{0.95}
+Humidity adds information beyond temperature: on summer weekday afternoons, after removing the effect of temperature and hour of the day, demand still correlates with the dew point ($r = +0.59$) and the relative humidity ($r = +0.58$).
+Wind speed, cloud cover and precipitation are almost unrelated to demand over all hours ($|r| \le 0.03$).
+Heat also accumulates: the third or later hot day in a row has about 261\,MWh ($\pm$193, 95\% interval) higher demand than earlier hot days at the same temperature.
+Finally, summer demand follows the mean temperature of the last 12 hours ($r = 0.89$) slightly better than the current temperature ($r = 0.85$), which supports the 24-hour rolling means of CDH and HDH.
 
 \section{Feature--Target Correlation Analysis}
 \label{sec:eda_corr}
@@ -172,24 +106,16 @@ In this section the 38 features are used exactly as the models receive them, so 
 
 \subsection{Correlation of each feature with demand}
 
-\Cref{fig:feat_corr} ranks the features by their Pearson correlation with demand; diamonds mark the Spearman correlation, which is less sensitive to outliers and to the shape of the relation.
-Past demand dominates: \texttt{demand\_lag\_24h} ($r = 0.91$) and \texttt{demand\_lag\_25h} ($r = 0.89$) come first.
-The best weather feature is \texttt{CDH} ($r = 0.76$) and the best calendar feature is \texttt{hour\_sin} ($|r| = 0.45$).
-Five features have almost no relation with demand on both the correlation and mutual information: \texttt{is\_holiday}, \texttt{day\_of\_week\_cos}, \texttt{precipitation}, \texttt{cloud\_cover} and \texttt{wind\_speed\_10m}.
-A near-zero correlation does not prove that a feature is useless: \texttt{is\_holiday} marks only 3\% of the hours, yet demand on weekday holidays is 7\% lower, and \cref{fig:holiday} shows a drop for most holidays.
-These weak features are candidates for the feature-set ablation, not for removal before it.
+\Cref{fig:feat_corr} ranks the features by their Pearson correlation with demand; diamonds mark the Spearman correlation, which is less sensitive to outliers.
+Past demand is the strongest group (mean $|r| = 0.76$), ahead of weather (0.37) and the calendar (0.20).
+The best feature of each group is \texttt{demand\_lag\_24h} ($r = 0.91$), \texttt{CDH} ($r = 0.76$) and \texttt{hour\_sin} ($|r| = 0.45$).
+A low correlation does not make a feature useless: \texttt{is\_holiday} has almost none because it marks only 3\% of the hours, yet demand on weekday holidays is 7\% lower.
+Correlation also ignores what features share, so \cref{ch:results} measures the contribution of each group with trained models.
 
 \fig{feature_correlation.png}{Correlation of each feature with demand (training set). Bars: Pearson; diamonds: Spearman.}{fig:feat_corr}{0.85}
 
-\subsection{Cost of the 24-hour delay of the weather features}
-
-\Cref{fig:weather_delay} compares, for each weather variable, the correlation with demand of the feature (weather of hour $t-24$) and of the observed weather of hour $t$.
-The loss is small: \texttt{CDH} has $r = 0.759$ instead of 0.792, and the temperature 0.527 instead of 0.534.
-Over all hours the seasons dominate the correlation, and the weather of the previous day already tells the season.
-Therefore we expect the weather features to bring modest gains on top of the demand features.
-What the delay hides is the day-to-day change, discussed next.
-
-\fig{weather_delay.png}{Correlation with demand of the weather features (hour $t-24$) and of the observed weather of the target hour $t$.}{fig:weather_delay}{0.8}
+Many features are strongly collinear: 13 of the 703 pairs have $|r| > 0.95$, and one dependency is exact ($\texttt{temperature\_2m} = 18 + \texttt{CDH} - \texttt{HDH}$).
+The coefficients of plain linear regression are therefore not unique, which motivates Ridge regression, and importance values must be read together for related features.
 
 \subsection{What can correct the errors of ``same hour yesterday''?}
 
@@ -197,21 +123,10 @@ The error of the baseline is the change of demand since yesterday, $y_t - y_{t-2
 \Cref{fig:change} shows which features are related to this change (demand lags are left out, because they are mechanically related to a difference of demand).
 The day type is the strongest signal among the features: \texttt{day\_of\_week} has $r = -0.40$ and \texttt{is\_weekend} $r = -0.31$, which explains why the baseline fails on Mondays and Saturdays.
 The change of the cooling need between yesterday and the target hour has $r = +0.50$, but it requires the weather of hour $t$, which is not a feature; the best weather feature (\texttt{CDH\_roll\_mean\_24h}), which only knows hour $t-24$, reaches $-0.12$.
-This gap is the main cost of the 24-hour delay: the 38 features cannot see the weather of the target hour, so sudden heat or cold is out of reach unless a weather forecast for hour $t$ is added.
+Using the weather of hour $t-24$ thus costs little in overall correlation with demand (\texttt{CDH}: 0.76 instead of 0.79), but it hides the day-to-day change: the 38 features cannot see the weather of the target hour, so sudden heat or cold is out of reach unless a weather forecast for hour $t$ is added.
 We list this as a limitation (\cref{sec:limitations}) and a direction for future work.
 
 \fig{change_since_yesterday.png}{Correlation with the change since yesterday, $y_t - y_{t-24}$. Green bars are differences between the weather of hour $t$ and of hour $t-24$; they are not among the 38 features.}{fig:change}{0.85}
-
-\subsection{Collinearity between features}
-
-\Cref{fig:collinear} shows that many features describe the same quantity in several ways: lags and rolling statistics of demand, the temperature and its lags, and \texttt{month} with \texttt{day\_of\_year}.
-Of the 703 pairs of features, 13 have $|r| > 0.95$ (for example \texttt{month} and \texttt{day\_of\_year}, $r = 0.996$).
-In addition, one dependency is exact: $\texttt{temperature\_2m} = 18 + \texttt{CDH} - \texttt{HDH}$, so the standardized feature matrix has rank 37 for 38 features, and without \texttt{HDH} its condition number is 157 (values above about 30 are often considered problematic).
-The coefficients of plain linear regression are thus not unique and are unstable, which motivates Ridge regression as the next step.
-This concerns the coefficients rather than the forecasts: collinearity alone does not make the predictions worse, so Ridge is not necessarily more accurate (\cref{ch:results}).
-Tree models are insensitive to collinearity, but correlated features share their importance, which must be kept in mind when reading SHAP values.
-
-\fig{feature_collinearity.png}{Correlation between the 38 features, grouped as demand, calendar and weather features.}{fig:collinear}{0.75}
 
 \section{Summary of Insights}
 \label{sec:eda_summary}
@@ -227,25 +142,15 @@ Tree models are insensitive to collinearity, but correlated features share their
     \toprule
     \textbf{Insight} & \textbf{Implication for modelling} & \textbf{Evidence} \\
     \midrule
-    Seasonal variation is 68\% of the variance of daily demand; July is 53\% above April. & Month and day-of-year features are needed. & \cref{fig:demand_ts} \\
+    Demand is highest in July, 53\% above April, and its yearly level shifts. & Include the time of the year and recent demand. & \cref{fig:demand_ts} \\
     \midrule
-    Demand shifted down after 2019 (up to $-15\%$ in May 2020), also after removing weather. & Yearly levels are not constant; rely on recent demand (24\,h and 168\,h lags). & \cref{fig:covid}, \cref{sec:eda_covid} \\
+    Weekends are 9\% lower and weekday holidays 7\% lower; the daily shape changes with the season. & Include hour, day type and holidays; non-linear models should have an advantage. & \cref{fig:patterns,fig:holiday} \\
     \midrule
-    Weekends are 9\% lower; the daily minimum is at 5 am and the peak at 6 pm; the summer peak is much sharper. & Hour, day type and season are essential and interact; non-linear models are expected to win. & \cref{fig:patterns} \\
+    Demand is U-shaped in temperature, with a minimum near 13.5\,$^\circ$C; in summer it rises by 288\,MWh per $^\circ$C. & Use CDH and HDH; expect large errors in hot weather. & \cref{fig:temp_demand,fig:temp_season} \\
     \midrule
-    Weekday holidays are 7\% lower (from 0 to $-13\%$). & Keep the holiday flag; baselines fail on these days. & \cref{fig:holiday} \\
+    Past demand has the strongest correlation with demand ($r = 0.91$ at 24\,h). & Demand lags are the core of the feature set. & \cref{fig:feat_corr} \\
     \midrule
-    Demand is strongly self-correlated at 24\,h ($r = 0.91$) and 168\,h ($r = 0.83$). & Lags of 24\,h and 168\,h are the key demand features. & \cref{fig:acf} \\
-    \midrule
-    Demand follows a U-shape in temperature with its minimum near 13.5\,$^\circ$C; the response in summer is 288\,MWh per $^\circ$C. & Use non-linear temperature features (CDH/HDH) and expect gains mainly in summer. & \cref{fig:temp_demand,fig:temp_season} \\
-    \midrule
-    Humidity adds information beyond temperature in summer afternoons (dew point $r = +0.59$). & Keep the humidity features; wind speed is the first candidate to drop. & \cref{fig:other_weather} \\
-    \midrule
-    Past demand dominates (mean $|r| = 0.76$), then weather (0.37) and calendar (0.20). & Persistence features carry most of the information; test the groups in the ablation. & \cref{fig:feat_corr}, \cref{tab:eda_features} \\
-    \midrule
-    The 24-hour delay costs little in overall correlation (CDH 0.759 vs 0.792) but hides the change since yesterday ($+0.50$ vs $-0.12$). & Expect modest gains from weather features; real forecasts of the target-hour weather could add the missing signal. & \cref{fig:weather_delay,fig:change} \\
-    \midrule
-    13 feature pairs have $|r| > 0.95$ and $\texttt{temperature\_2m} = 18 + \texttt{CDH} - \texttt{HDH}$. & Linear regression coefficients are unstable (not necessarily its forecasts); Ridge stabilizes them; read SHAP values with care. & \cref{fig:collinear} \\
+    The error of \emph{same hour yesterday} depends on the day type ($r = -0.40$) and on the change in cooling need ($r = +0.50$), which our features cannot see. & Calendar features can correct the first; the second needs a weather forecast. & \cref{fig:change} \\
     \bottomrule
   \end{tabularx}
 \end{table}
