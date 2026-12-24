@@ -60,7 +60,8 @@ For Ridge, we try six values of the penalty strength $\alpha$: 0.01, 0.1, 1, 10,
 The validation MAE is almost the same for all values up to 10 and then rises, reaching 273.5 MWh at $\alpha = 1\,000$ (\cref{fig:tuning_ridge}).
 We select $\alpha = 1$, which has the lowest validation MAE (265.6 MWh).
 Regularization therefore brings almost no improvement over linear regression.
-A likely reason is that the training set is large compared with the number of features, so the coefficients are already stable without a penalty.
+Because some features are strongly collinear (\cref{sec:eda_corr}), the individual coefficients of linear regression are not unique, but this hardly affects its forecasts.
+A likely reason why the penalty does not help is that the training set is large compared with the number of features, so there is little overfitting to reduce.
 
 \fig{tuning_ridge.png}{Validation MAE of Ridge for different values of the penalty strength $\alpha$. The selected value is marked.}{fig:tuning_ridge}{0.7}
 

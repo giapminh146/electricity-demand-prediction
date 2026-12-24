@@ -38,8 +38,10 @@
 
 % \fig{file}{caption}{label}{width}
 % Shows the figure if figures/<file> exists, otherwise a framed placeholder box.
+% \figpos = placement: !htb lets text fill the space around a figure, H fixes it in place.
+\newcommand{\figpos}{!htb}
 \newcommand{\fig}[4]{%
-  \begin{figure}[H]
+  \edef\beginfig{\noexpand\begin{figure}[\figpos]}\beginfig
     \centering
     \IfFileExists{figures/#1}{%
       \includegraphics[width=#4\textwidth]{#1}%
@@ -65,7 +67,7 @@
 
 \input{sections/01_introduction}
 \input{sections/02_data}
-\input{sections/03_eda}
+{\renewcommand{\figpos}{H}\input{sections/03_eda}}
 \input{sections/04_modeling}
 \input{sections/05_results}
 \input{sections/06_conclusion}
@@ -78,7 +80,6 @@
 \bibliography{references}
 
 \appendix
-\input{sections/appendix_a_features}
 \input{sections/appendix_b_team}
 
 \end{document}
