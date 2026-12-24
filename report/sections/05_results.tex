@@ -1,7 +1,7 @@
 % =====================================================================
 % Chapter 5 - Results and Discussion
 % Owner: <name>
-% Baseline numbers come from results/baseline_03/ (03_baselines.ipynb).
+% Baseline numbers come from results/ridge/ (03_ridge_regression.ipynb).
 % Under every table/figure: 2-4 sentences on what it shows and why.
 % =====================================================================
 \chapter{Results and Discussion}
@@ -172,15 +172,9 @@ Random Forest has the lowest MAE in winter, summer and autumn, while LightGBM is
   \end{tabular}
 \end{table}
 
-\Cref{fig:mae_month} gives the same comparison for each of the 23 test months.
-LightGBM has a lower MAE than both baselines in all of them, so its advantage over the baselines does not depend on a few favourable periods.
-The comparison with Random Forest is less clear: Random Forest has the lowest MAE in 14 months and LightGBM in the other 9.
-This supports our conclusion that the two models are similarly accurate.
-The margin over \emph{same hour yesterday} is smallest in January and February 2026, where its MAE (295 and 255 MWh) is only 2\% and 4\% lower than that of the baseline.
-At the same time, the summer months stand out for all forecasts: from June to September, the MAE of LightGBM lies between 346 and 545 MWh, about two to three times its MAE in spring and autumn.
-In summer, demand depends strongly on air-conditioning and therefore on the temperature, which can change considerably from one day to the next.
-
-\fig{mae_by_month.png}{Test MAE (MWh) for each month of the test period. The lowest value in each month is shown in bold.}{fig:mae_month}{0.8}
+The advantage over the baselines also holds in each of the 23 test months, so it does not depend on a few favourable periods.
+Random Forest has the lowest MAE in 14 of these months and LightGBM in the other 9, which supports our conclusion that the two models are similarly accurate.
+Summer is the most difficult season for every forecast, because demand then depends strongly on air-conditioning and therefore on the temperature, which can change considerably from one day to the next.
 
 \subsection{Weather-Driven Errors}
 
@@ -244,12 +238,9 @@ In both directions, the errors arise on the days when the weather changes, which
 
 \fig{forecast_heatwave_week.png}{Actual demand, LightGBM and the \emph{same hour yesterday} baseline in the week of the hottest day of the test period (23--29 June 2025).}{fig:forecast_heatwave}{0.95}
 
-Finally, \cref{fig:bias} shows the mean error of LightGBM over the test period, smoothed with a 30-day rolling mean.
-It stays within about $\pm 150$ MWh most of the time, but falls to between $-240$ and $-300$ MWh in three periods: June 2025, late January and early February 2026, and late May and early June 2026.
-These periods coincide with the first heat of each summer and the coldest months of the test period, which suggests that the model under-predicts demand when the weather becomes extreme.
+The bias of LightGBM follows the same pattern over time.
+Its 30-day rolling mean error stays within about $\pm 150$ MWh most of the time, but falls to between $-240$ and $-300$ MWh during the first heat of each summer and in the coldest months of the test period.
 Retraining the model regularly on recent data could reduce this bias.
-
-\fig{bias_over_time.png}{Mean error of LightGBM over the test period, as a 30-day rolling mean. Negative values mean that the model under-predicts demand.}{fig:bias}{0.9}
 
 \section{Feature Importance and Ablation}
 \label{sec:ablation}
