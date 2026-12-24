@@ -54,4 +54,4 @@ cd report
 latexmk -pdf main.tex
 ```
 
-Or upload the `report/` folder as a zip to [Overleaf](https://www.overleaf.com). Writing rules are in [`report/README.md`](report/README.md).
+Or upload the `report/` folder as a zip to [Overleaf](https://www.overleaf.com).
