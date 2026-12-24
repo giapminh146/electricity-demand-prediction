@@ -121,184 +121,236 @@
 \@writefile{lot}{\addvspace {10\p@ }}
 \newlabel{ch:eda}{{3}{12}{Exploratory Data Analysis (Training Set)}{chapter.3}{}}
 \newlabel{ch:eda@cref}{{[chapter][3][]3}{[1][12][]12}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.1}Temporal Demand Patterns}{12}{section.3.1}\protected@file@percent }
-\newlabel{sec:eda_temporal}{{3.1}{12}{Temporal Demand Patterns}{section.3.1}{}}
-\newlabel{sec:eda_temporal@cref}{{[section][1][3]3.1}{[1][12][]12}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Daily mean demand over the training period.\relax }}{12}{figure.caption.21}\protected@file@percent }
-\newlabel{fig:demand_ts}{{3.1}{12}{Daily mean demand over the training period.\relax }{figure.caption.21}{}}
-\newlabel{fig:demand_ts@cref}{{[figure][1][3]3.1}{[1][12][]12}}
-\newlabel{fig:heatmap}{{3.2a}{13}{Mean demand by hour and day of week.\relax }{figure.caption.22}{}}
-\newlabel{fig:heatmap@cref}{{[subfigure][1][3,2]3.2a}{[1][12][]13}}
-\newlabel{sub@fig:heatmap}{{a}{13}{Mean demand by hour and day of week.\relax }{figure.caption.22}{}}
-\newlabel{sub@fig:heatmap@cref}{{[subfigure][1][3,2]3.2a}{[1][12][]13}}
-\newlabel{fig:daily_profile}{{3.2b}{13}{Mean daily profile by season.\relax }{figure.caption.22}{}}
-\newlabel{fig:daily_profile@cref}{{[subfigure][2][3,2]3.2b}{[1][12][]13}}
-\newlabel{sub@fig:daily_profile}{{b}{13}{Mean daily profile by season.\relax }{figure.caption.22}{}}
-\newlabel{sub@fig:daily_profile@cref}{{[subfigure][2][3,2]3.2b}{[1][12][]13}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Daily and weekly demand patterns.\relax }}{13}{figure.caption.22}\protected@file@percent }
-\newlabel{fig:patterns}{{3.2}{13}{Daily and weekly demand patterns.\relax }{figure.caption.22}{}}
-\newlabel{fig:patterns@cref}{{[figure][2][3]3.2}{[1][12][]13}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.2}Weather--Demand Relationship}{13}{section.3.2}\protected@file@percent }
-\newlabel{sec:eda_weather}{{3.2}{13}{Weather--Demand Relationship}{section.3.2}{}}
-\newlabel{sec:eda_weather@cref}{{[section][2][3]3.2}{[1][13][]13}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Temperature versus demand in the training set.\relax }}{13}{figure.caption.23}\protected@file@percent }
-\newlabel{fig:temp_demand}{{3.3}{13}{Temperature versus demand in the training set.\relax }{figure.caption.23}{}}
-\newlabel{fig:temp_demand@cref}{{[figure][3][3]3.3}{[1][13][]13}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.3}Feature--Target Correlation Analysis}{13}{section.3.3}\protected@file@percent }
-\newlabel{sec:eda_corr}{{3.3}{13}{Feature--Target Correlation Analysis}{section.3.3}{}}
-\newlabel{sec:eda_corr@cref}{{[section][3][3]3.3}{[1][13][]13}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Correlation of each feature with demand (training set).\relax }}{14}{figure.caption.24}\protected@file@percent }
-\newlabel{fig:feat_corr}{{3.4}{14}{Correlation of each feature with demand (training set).\relax }{figure.caption.24}{}}
-\newlabel{fig:feat_corr@cref}{{[figure][4][3]3.4}{[1][13][]14}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.4}Summary of Insights}{14}{section.3.4}\protected@file@percent }
-\newlabel{sec:eda_summary}{{3.4}{14}{Summary of Insights}{section.3.4}{}}
-\newlabel{sec:eda_summary@cref}{{[section][4][3]3.4}{[1][14][]14}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces EDA insights and their implications for modelling.\relax }}{14}{table.caption.25}\protected@file@percent }
-\newlabel{tab:eda_insights}{{3.1}{14}{EDA insights and their implications for modelling.\relax }{table.caption.25}{}}
-\newlabel{tab:eda_insights@cref}{{[table][1][3]3.1}{[1][14][]14}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}Summary of the Features}{12}{section.3.1}\protected@file@percent }
+\newlabel{sec:eda_features}{{3.1}{12}{Summary of the Features}{section.3.1}{}}
+\newlabel{sec:eda_features@cref}{{[section][1][3]3.1}{[1][12][]12}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Feature groups and their relation with demand (training set).\relax }}{13}{table.caption.21}\protected@file@percent }
+\newlabel{tab:eda_features}{{3.1}{13}{Feature groups and their relation with demand (training set).\relax }{table.caption.21}{}}
+\newlabel{tab:eda_features@cref}{{[table][1][3]3.1}{[1][12][]13}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}Temporal Demand Patterns}{13}{section.3.2}\protected@file@percent }
+\newlabel{sec:eda_temporal}{{3.2}{13}{Temporal Demand Patterns}{section.3.2}{}}
+\newlabel{sec:eda_temporal@cref}{{[section][2][3]3.2}{[1][13][]13}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Long-term level and seasonality}{13}{subsection.3.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Daily mean demand over the training period, with its 30-day moving average. The shaded window is the spring 2020 COVID-19 lockdown.\relax }}{13}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:demand_ts}{{3.1}{13}{Daily mean demand over the training period, with its 30-day moving average. The shaded window is the spring 2020 COVID-19 lockdown.\relax }{figure.caption.22}{}}
+\newlabel{fig:demand_ts@cref}{{[figure][1][3]3.1}{[1][13][]13}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Level shifts: the COVID-19 lockdown}{14}{subsection.3.2.2}\protected@file@percent }
+\newlabel{sec:eda_covid}{{3.2.2}{14}{Level shifts: the COVID-19 lockdown}{subsection.3.2.2}{}}
+\newlabel{sec:eda_covid@cref}{{[subsection][2][3,2]3.2.2}{[1][13][]14}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Monthly mean demand in 2020 as a share of the same month in 2019 (training set; January 2019 covers 14--31 January only).\relax }}{14}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:covid}{{3.2}{14}{Monthly mean demand in 2020 as a share of the same month in 2019 (training set; January 2019 covers 14--31 January only).\relax }{figure.caption.23}{}}
+\newlabel{fig:covid@cref}{{[figure][2][3]3.2}{[1][14][]14}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.3}Daily and weekly cycles}{14}{subsection.3.2.3}\protected@file@percent }
+\newlabel{fig:heatmap}{{3.3a}{15}{Mean demand by hour and day of week.\relax }{figure.caption.24}{}}
+\newlabel{fig:heatmap@cref}{{[subfigure][1][3,3]3.3a}{[1][14][]15}}
+\newlabel{sub@fig:heatmap}{{a}{15}{Mean demand by hour and day of week.\relax }{figure.caption.24}{}}
+\newlabel{sub@fig:heatmap@cref}{{[subfigure][1][3,3]3.3a}{[1][14][]15}}
+\newlabel{fig:daily_profile}{{3.3b}{15}{Mean daily profile by season and type of day.\relax }{figure.caption.24}{}}
+\newlabel{fig:daily_profile@cref}{{[subfigure][2][3,3]3.3b}{[1][14][]15}}
+\newlabel{sub@fig:daily_profile}{{b}{15}{Mean daily profile by season and type of day.\relax }{figure.caption.24}{}}
+\newlabel{sub@fig:daily_profile@cref}{{[subfigure][2][3,3]3.3b}{[1][14][]15}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Daily and weekly demand patterns (New York time).\relax }}{15}{figure.caption.24}\protected@file@percent }
+\newlabel{fig:patterns}{{3.3}{15}{Daily and weekly demand patterns (New York time).\relax }{figure.caption.24}{}}
+\newlabel{fig:patterns@cref}{{[figure][3][3]3.3}{[1][14][]15}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.4}Holidays}{15}{subsection.3.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Difference in daily mean demand on holidays and on neighbouring days, in \%. Christmas Eve, December 26 and the day after Thanksgiving are not federal holidays and are not flagged in the dataset.\relax }}{15}{figure.caption.25}\protected@file@percent }
+\newlabel{fig:holiday}{{3.4}{15}{Difference in daily mean demand on holidays and on neighbouring days, in \%. Christmas Eve, December 26 and the day after Thanksgiving are not federal holidays and are not flagged in the dataset.\relax }{figure.caption.25}{}}
+\newlabel{fig:holiday@cref}{{[figure][4][3]3.4}{[1][15][]15}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.5}Autocorrelation}{16}{subsection.3.2.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.5}{\ignorespaces Autocorrelation of hourly demand for lags up to two weeks.\relax }}{16}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:acf}{{3.5}{16}{Autocorrelation of hourly demand for lags up to two weeks.\relax }{figure.caption.26}{}}
+\newlabel{fig:acf@cref}{{[figure][5][3]3.5}{[1][16][]16}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Weather--Demand Relationship}{16}{section.3.3}\protected@file@percent }
+\newlabel{sec:eda_weather}{{3.3}{16}{Weather--Demand Relationship}{section.3.3}{}}
+\newlabel{sec:eda_weather@cref}{{[section][3][3]3.3}{[1][16][]16}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Temperature and demand}{16}{subsection.3.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.6}{\ignorespaces Temperature versus demand in the training set: 10\,000 random hours, the median demand per 1\,$^\circ $C bin and the band between the 10th and 90th percentiles.\relax }}{17}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:temp_demand}{{3.6}{17}{Temperature versus demand in the training set: 10\,000 random hours, the median demand per 1\,$^\circ $C bin and the band between the 10th and 90th percentiles.\relax }{figure.caption.27}{}}
+\newlabel{fig:temp_demand@cref}{{[figure][6][3]3.6}{[1][16][]17}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Response by season and hour of the day}{17}{subsection.3.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.7}{\ignorespaces Left: median demand by temperature in each season. Right: slope of summer demand against the cooling need, by hour of the day.\relax }}{17}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:temp_season}{{3.7}{17}{Left: median demand by temperature in each season. Right: slope of summer demand against the cooling need, by hour of the day.\relax }{figure.caption.28}{}}
+\newlabel{fig:temp_season@cref}{{[figure][7][3]3.7}{[1][17][]17}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.3}Heat accumulation}{18}{subsection.3.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.8}{\ignorespaces Daily demand and daily mean temperature on hot weekdays. The lines are a linear fit with a separate level for the third and later hot days.\relax }}{18}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:heatwave}{{3.8}{18}{Daily demand and daily mean temperature on hot weekdays. The lines are a linear fit with a separate level for the third and later hot days.\relax }{figure.caption.29}{}}
+\newlabel{fig:heatwave@cref}{{[figure][8][3]3.8}{[1][18][]18}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.4}Other weather variables}{18}{subsection.3.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.9}{\ignorespaces Correlation of other weather variables with demand: raw, after removing temperature and hour of the day, and in summer weekday afternoons only.\relax }}{19}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:other_weather}{{3.9}{19}{Correlation of other weather variables with demand: raw, after removing temperature and hour of the day, and in summer weekday afternoons only.\relax }{figure.caption.30}{}}
+\newlabel{fig:other_weather@cref}{{[figure][9][3]3.9}{[1][18][]19}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.5}Delayed response to temperature}{19}{subsection.3.3.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.10}{\ignorespaces Left: correlation of demand with the temperature $k$ hours earlier. Right: correlation with the mean temperature of the last $w$ hours. The daily cycle is removed in the adjusted curves.\relax }}{19}{figure.caption.31}\protected@file@percent }
+\newlabel{fig:temp_delay}{{3.10}{19}{Left: correlation of demand with the temperature $k$ hours earlier. Right: correlation with the mean temperature of the last $w$ hours. The daily cycle is removed in the adjusted curves.\relax }{figure.caption.31}{}}
+\newlabel{fig:temp_delay@cref}{{[figure][10][3]3.10}{[1][19][]19}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Feature--Target Correlation Analysis}{20}{section.3.4}\protected@file@percent }
+\newlabel{sec:eda_corr}{{3.4}{20}{Feature--Target Correlation Analysis}{section.3.4}{}}
+\newlabel{sec:eda_corr@cref}{{[section][4][3]3.4}{[1][19][]20}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Correlation of each feature with demand}{20}{subsection.3.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.11}{\ignorespaces Correlation of each feature with demand (training set). Bars: Pearson; diamonds: Spearman.\relax }}{21}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:feat_corr}{{3.11}{21}{Correlation of each feature with demand (training set). Bars: Pearson; diamonds: Spearman.\relax }{figure.caption.32}{}}
+\newlabel{fig:feat_corr@cref}{{[figure][11][3]3.11}{[1][20][]21}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Cost of the 24-hour delay of the weather features}{21}{subsection.3.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.12}{\ignorespaces Correlation with demand of the weather features (hour $t-24$) and of the observed weather of the target hour $t$.\relax }}{22}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:weather_delay}{{3.12}{22}{Correlation with demand of the weather features (hour $t-24$) and of the observed weather of the target hour $t$.\relax }{figure.caption.33}{}}
+\newlabel{fig:weather_delay@cref}{{[figure][12][3]3.12}{[1][21][]22}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.3}What can correct the errors of ``same hour yesterday''?}{22}{subsection.3.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.13}{\ignorespaces Correlation with the change since yesterday, $y_t - y_{t-24}$. Green bars are differences between the weather of hour $t$ and of hour $t-24$; they are not among the 38 features.\relax }}{23}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:change}{{3.13}{23}{Correlation with the change since yesterday, $y_t - y_{t-24}$. Green bars are differences between the weather of hour $t$ and of hour $t-24$; they are not among the 38 features.\relax }{figure.caption.34}{}}
+\newlabel{fig:change@cref}{{[figure][13][3]3.13}{[1][22][]23}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.4}Collinearity between features}{23}{subsection.3.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.14}{\ignorespaces Correlation between the 38 features, grouped as demand, calendar and weather features.\relax }}{24}{figure.caption.35}\protected@file@percent }
+\newlabel{fig:collinear}{{3.14}{24}{Correlation between the 38 features, grouped as demand, calendar and weather features.\relax }{figure.caption.35}{}}
+\newlabel{fig:collinear@cref}{{[figure][14][3]3.14}{[1][23][]24}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}Summary of Insights}{24}{section.3.5}\protected@file@percent }
+\newlabel{sec:eda_summary}{{3.5}{24}{Summary of Insights}{section.3.5}{}}
+\newlabel{sec:eda_summary@cref}{{[section][5][3]3.5}{[1][24][]24}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces EDA insights and their implications for modelling.\relax }}{25}{table.caption.36}\protected@file@percent }
+\newlabel{tab:eda_insights}{{3.2}{25}{EDA insights and their implications for modelling.\relax }{table.caption.36}{}}
+\newlabel{tab:eda_insights@cref}{{[table][2][3]3.2}{[1][24][]25}}
 \citation{randomforest}
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Modeling}{15}{chapter.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Modeling}{26}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:modeling}{{4}{15}{Modeling}{chapter.4}{}}
-\newlabel{ch:modeling@cref}{{[chapter][4][]4}{[1][15][]15}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Baseline Models}{15}{section.4.1}\protected@file@percent }
-\newlabel{sec:baselines}{{4.1}{15}{Baseline Models}{section.4.1}{}}
-\newlabel{sec:baselines@cref}{{[section][1][4]4.1}{[1][15][]15}}
-\newlabel{eq:daily}{{4.1}{15}{Baseline Models}{equation.4.1.1}{}}
-\newlabel{eq:daily@cref}{{[equation][1][4]4.1}{[1][15][]15}}
-\newlabel{eq:weekly}{{4.2}{15}{Baseline Models}{equation.4.1.2}{}}
-\newlabel{eq:weekly@cref}{{[equation][2][4]4.2}{[1][15][]15}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Machine Learning Models}{15}{section.4.2}\protected@file@percent }
-\newlabel{sec:ml_models}{{4.2}{15}{Machine Learning Models}{section.4.2}{}}
-\newlabel{sec:ml_models@cref}{{[section][2][4]4.2}{[1][15][]15}}
-\@writefile{toc}{\contentsline {paragraph}{Linear regression.}{15}{section*.26}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Ridge regression.}{15}{section*.27}\protected@file@percent }
+\newlabel{ch:modeling}{{4}{26}{Modeling}{chapter.4}{}}
+\newlabel{ch:modeling@cref}{{[chapter][4][]4}{[1][26][]26}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Baseline Models}{26}{section.4.1}\protected@file@percent }
+\newlabel{sec:baselines}{{4.1}{26}{Baseline Models}{section.4.1}{}}
+\newlabel{sec:baselines@cref}{{[section][1][4]4.1}{[1][26][]26}}
+\newlabel{eq:daily}{{4.1}{26}{Baseline Models}{equation.4.1.1}{}}
+\newlabel{eq:daily@cref}{{[equation][1][4]4.1}{[1][26][]26}}
+\newlabel{eq:weekly}{{4.2}{26}{Baseline Models}{equation.4.1.2}{}}
+\newlabel{eq:weekly@cref}{{[equation][2][4]4.2}{[1][26][]26}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Machine Learning Models}{26}{section.4.2}\protected@file@percent }
+\newlabel{sec:ml_models}{{4.2}{26}{Machine Learning Models}{section.4.2}{}}
+\newlabel{sec:ml_models@cref}{{[section][2][4]4.2}{[1][26][]26}}
+\@writefile{toc}{\contentsline {paragraph}{Linear regression.}{26}{section*.37}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Ridge regression.}{26}{section*.38}\protected@file@percent }
 \citation{lightgbm}
-\@writefile{toc}{\contentsline {paragraph}{Random Forest.}{16}{section*.28}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Gradient boosting (LightGBM).}{16}{section*.29}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Model Training and Tuning}{16}{section.4.3}\protected@file@percent }
-\newlabel{sec:tuning}{{4.3}{16}{Model Training and Tuning}{section.4.3}{}}
-\newlabel{sec:tuning@cref}{{[section][3][4]4.3}{[1][16][]16}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Linear and Ridge Regression}{16}{subsection.4.3.1}\protected@file@percent }
-\newlabel{sec:tuning_linear}{{4.3.1}{16}{Linear and Ridge Regression}{subsection.4.3.1}{}}
-\newlabel{sec:tuning_linear@cref}{{[subsection][1][4,3]4.3.1}{[1][16][]16}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Validation MAE of Ridge for different values of the penalty strength $\alpha $. The selected value is marked.\relax }}{16}{figure.caption.30}\protected@file@percent }
-\newlabel{fig:tuning_ridge}{{4.1}{16}{Validation MAE of Ridge for different values of the penalty strength $\alpha $. The selected value is marked.\relax }{figure.caption.30}{}}
-\newlabel{fig:tuning_ridge@cref}{{[figure][1][4]4.1}{[1][16][]16}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Random Forest}{17}{subsection.4.3.2}\protected@file@percent }
-\newlabel{sec:tuning_rf}{{4.3.2}{17}{Random Forest}{subsection.4.3.2}{}}
-\newlabel{sec:tuning_rf@cref}{{[subsection][2][4,3]4.3.2}{[1][16][]17}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Values tried for Random Forest and the selected configuration.\relax }}{17}{table.caption.31}\protected@file@percent }
-\newlabel{tab:rf_space}{{4.1}{17}{Values tried for Random Forest and the selected configuration.\relax }{table.caption.31}{}}
-\newlabel{tab:rf_space@cref}{{[table][1][4]4.1}{[1][17][]17}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE.\relax }}{17}{figure.caption.32}\protected@file@percent }
-\newlabel{fig:tuning_rf}{{4.2}{17}{Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE.\relax }{figure.caption.32}{}}
-\newlabel{fig:tuning_rf@cref}{{[figure][2][4]4.2}{[1][17][]17}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}LightGBM}{17}{subsection.4.3.3}\protected@file@percent }
-\newlabel{sec:tuning_lgbm}{{4.3.3}{17}{LightGBM}{subsection.4.3.3}{}}
-\newlabel{sec:tuning_lgbm@cref}{{[subsection][3][4,3]4.3.3}{[1][17][]17}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Search space of LightGBM and the selected configuration.\relax }}{18}{table.caption.33}\protected@file@percent }
-\newlabel{tab:lgbm_space}{{4.2}{18}{Search space of LightGBM and the selected configuration.\relax }{table.caption.33}{}}
-\newlabel{tab:lgbm_space@cref}{{[table][2][4]4.2}{[1][18][]18}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.\relax }}{18}{figure.caption.34}\protected@file@percent }
-\newlabel{fig:tuning_lgbm}{{4.3}{18}{Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.\relax }{figure.caption.34}{}}
-\newlabel{fig:tuning_lgbm@cref}{{[figure][3][4]4.3}{[1][18][]18}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.\relax }}{19}{figure.caption.35}\protected@file@percent }
-\newlabel{fig:lgbm_curve}{{4.4}{19}{Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.\relax }{figure.caption.35}{}}
-\newlabel{fig:lgbm_curve@cref}{{[figure][4][4]4.4}{[1][18][]19}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}Evaluation Metrics}{19}{section.4.4}\protected@file@percent }
-\newlabel{sec:metrics}{{4.4}{19}{Evaluation Metrics}{section.4.4}{}}
-\newlabel{sec:metrics@cref}{{[section][4][4]4.4}{[1][19][]19}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Results and Discussion}{20}{chapter.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Random Forest.}{27}{section*.39}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Gradient boosting (LightGBM).}{27}{section*.40}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Model Training and Tuning}{27}{section.4.3}\protected@file@percent }
+\newlabel{sec:tuning}{{4.3}{27}{Model Training and Tuning}{section.4.3}{}}
+\newlabel{sec:tuning@cref}{{[section][3][4]4.3}{[1][27][]27}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Linear and Ridge Regression}{27}{subsection.4.3.1}\protected@file@percent }
+\newlabel{sec:tuning_linear}{{4.3.1}{27}{Linear and Ridge Regression}{subsection.4.3.1}{}}
+\newlabel{sec:tuning_linear@cref}{{[subsection][1][4,3]4.3.1}{[1][27][]27}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Validation MAE of Ridge for different values of the penalty strength $\alpha $. The selected value is marked.\relax }}{27}{figure.caption.41}\protected@file@percent }
+\newlabel{fig:tuning_ridge}{{4.1}{27}{Validation MAE of Ridge for different values of the penalty strength $\alpha $. The selected value is marked.\relax }{figure.caption.41}{}}
+\newlabel{fig:tuning_ridge@cref}{{[figure][1][4]4.1}{[1][27][]27}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Random Forest}{28}{subsection.4.3.2}\protected@file@percent }
+\newlabel{sec:tuning_rf}{{4.3.2}{28}{Random Forest}{subsection.4.3.2}{}}
+\newlabel{sec:tuning_rf@cref}{{[subsection][2][4,3]4.3.2}{[1][27][]28}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Values tried for Random Forest and the selected configuration.\relax }}{28}{table.caption.42}\protected@file@percent }
+\newlabel{tab:rf_space}{{4.1}{28}{Values tried for Random Forest and the selected configuration.\relax }{table.caption.42}{}}
+\newlabel{tab:rf_space@cref}{{[table][1][4]4.1}{[1][28][]28}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE.\relax }}{28}{figure.caption.43}\protected@file@percent }
+\newlabel{fig:tuning_rf}{{4.2}{28}{Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE.\relax }{figure.caption.43}{}}
+\newlabel{fig:tuning_rf@cref}{{[figure][2][4]4.2}{[1][28][]28}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}LightGBM}{28}{subsection.4.3.3}\protected@file@percent }
+\newlabel{sec:tuning_lgbm}{{4.3.3}{28}{LightGBM}{subsection.4.3.3}{}}
+\newlabel{sec:tuning_lgbm@cref}{{[subsection][3][4,3]4.3.3}{[1][28][]28}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Search space of LightGBM and the selected configuration.\relax }}{29}{table.caption.44}\protected@file@percent }
+\newlabel{tab:lgbm_space}{{4.2}{29}{Search space of LightGBM and the selected configuration.\relax }{table.caption.44}{}}
+\newlabel{tab:lgbm_space@cref}{{[table][2][4]4.2}{[1][29][]29}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.\relax }}{29}{figure.caption.45}\protected@file@percent }
+\newlabel{fig:tuning_lgbm}{{4.3}{29}{Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.\relax }{figure.caption.45}{}}
+\newlabel{fig:tuning_lgbm@cref}{{[figure][3][4]4.3}{[1][29][]29}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.\relax }}{30}{figure.caption.46}\protected@file@percent }
+\newlabel{fig:lgbm_curve}{{4.4}{30}{Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.\relax }{figure.caption.46}{}}
+\newlabel{fig:lgbm_curve@cref}{{[figure][4][4]4.4}{[1][29][]30}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Evaluation Metrics}{30}{section.4.4}\protected@file@percent }
+\newlabel{sec:metrics}{{4.4}{30}{Evaluation Metrics}{section.4.4}{}}
+\newlabel{sec:metrics@cref}{{[section][4][4]4.4}{[1][30][]30}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Results and Discussion}{31}{chapter.5}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:results}{{5}{20}{Results and Discussion}{chapter.5}{}}
-\newlabel{ch:results@cref}{{[chapter][5][]5}{[1][20][]20}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Model Performance}{20}{section.5.1}\protected@file@percent }
-\newlabel{sec:comparison}{{5.1}{20}{Model Performance}{section.5.1}{}}
-\newlabel{sec:comparison@cref}{{[section][1][5]5.1}{[1][20][]20}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}Model Selection on the Validation Set}{20}{subsection.5.1.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Validation results with the selected hyperparameters. The best value per column is in bold.\relax }}{20}{table.caption.36}\protected@file@percent }
-\newlabel{tab:val_results}{{5.1}{20}{Validation results with the selected hyperparameters. The best value per column is in bold.\relax }{table.caption.36}{}}
-\newlabel{tab:val_results@cref}{{[table][1][5]5.1}{[1][20][]20}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.2}Test Set Results}{21}{subsection.5.1.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Test results (2025-01-01 to 2026-11-28). Errors in MWh; best value per column in bold (for ME, the value closest to zero).\relax }}{21}{table.caption.37}\protected@file@percent }
-\newlabel{tab:test_results}{{5.2}{21}{Test results (2025-01-01 to 2026-11-28). Errors in MWh; best value per column in bold (for ME, the value closest to zero).\relax }{table.caption.37}{}}
-\newlabel{tab:test_results@cref}{{[table][2][5]5.2}{[1][20][]21}}
-\@writefile{toc}{\contentsline {paragraph}{Baselines.}{21}{section*.38}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Linear regression and Ridge.}{21}{section*.39}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Random Forest.}{21}{section*.40}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{LightGBM.}{21}{section*.41}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Comparison with the validation set.}{22}{section*.42}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Key Findings and Error Analysis}{22}{section.5.2}\protected@file@percent }
-\newlabel{sec:error_analysis}{{5.2}{22}{Key Findings and Error Analysis}{section.5.2}{}}
-\newlabel{sec:error_analysis@cref}{{[section][2][5]5.2}{[1][22][]22}}
-\@writefile{toc}{\contentsline {paragraph}{Example of a typical week.}{22}{section*.43}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Actual demand, LightGBM and the \emph  {same hour yesterday} baseline in a typical test week (8--14 September 2025).\relax }}{23}{figure.caption.44}\protected@file@percent }
-\newlabel{fig:forecast_normal}{{5.1}{23}{Actual demand, LightGBM and the \emph {same hour yesterday} baseline in a typical test week (8--14 September 2025).\relax }{figure.caption.44}{}}
-\newlabel{fig:forecast_normal@cref}{{[figure][1][5]5.1}{[1][22][]23}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Errors over the Day and the Week}{23}{subsection.5.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces Test MAE by hour of day (New York local time). The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }}{23}{figure.caption.45}\protected@file@percent }
-\newlabel{fig:mae_hour}{{5.2}{23}{Test MAE by hour of day (New York local time). The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }{figure.caption.45}{}}
-\newlabel{fig:mae_hour@cref}{{[figure][2][5]5.2}{[1][23][]23}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by day of the week, with US federal holidays as a separate group. The lowest value in each column is shown in bold.\relax }}{24}{figure.caption.46}\protected@file@percent }
-\newlabel{fig:mae_day_type}{{5.3}{24}{Test MAE (MWh) by day of the week, with US federal holidays as a separate group. The lowest value in each column is shown in bold.\relax }{figure.caption.46}{}}
-\newlabel{fig:mae_day_type@cref}{{[figure][3][5]5.3}{[1][24][]24}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Actual demand, LightGBM and the \emph  {same hour yesterday} baseline in the week of Thanksgiving (24--30 November 2025).\relax }}{25}{figure.caption.47}\protected@file@percent }
-\newlabel{fig:forecast_holiday}{{5.4}{25}{Actual demand, LightGBM and the \emph {same hour yesterday} baseline in the week of Thanksgiving (24--30 November 2025).\relax }{figure.caption.47}{}}
-\newlabel{fig:forecast_holiday@cref}{{[figure][4][5]5.4}{[1][24][]25}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}Consistency across Seasons and Months}{25}{subsection.5.2.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by season. Winter is December--February, spring March--May, summer June--August and autumn September--November. The lowest value per season is in bold.\relax }}{25}{table.caption.48}\protected@file@percent }
-\newlabel{tab:mae_season}{{5.3}{25}{Test MAE (MWh) by season. Winter is December--February, spring March--May, summer June--August and autumn September--November. The lowest value per season is in bold.\relax }{table.caption.48}{}}
-\newlabel{tab:mae_season@cref}{{[table][3][5]5.3}{[1][25][]25}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Test MAE (MWh) for each month of the test period. The lowest value in each month is shown in bold.\relax }}{26}{figure.caption.49}\protected@file@percent }
-\newlabel{fig:mae_month}{{5.5}{26}{Test MAE (MWh) for each month of the test period. The lowest value in each month is shown in bold.\relax }{figure.caption.49}{}}
-\newlabel{fig:mae_month@cref}{{[figure][5][5]5.5}{[1][26][]26}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}Weather-Driven Errors}{26}{subsection.5.2.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.4}{\ignorespaces Test MAE (MWh) in the hottest and coldest hours. Hottest and coldest hours are defined by the observed temperature at the target hour. The lowest value per row is in bold.\relax }}{27}{table.caption.50}\protected@file@percent }
-\newlabel{tab:mae_conditions}{{5.4}{27}{Test MAE (MWh) in the hottest and coldest hours. Hottest and coldest hours are defined by the observed temperature at the target hour. The lowest value per row is in bold.\relax }{table.caption.50}{}}
-\newlabel{tab:mae_conditions@cref}{{[table][4][5]5.4}{[1][26][]27}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Test MAE against the absolute change in observed cooling degree-hours between the target hour and the same hour on the previous day, in 1\,$^\circ $C bins. The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }}{27}{figure.caption.51}\protected@file@percent }
-\newlabel{fig:mae_cooling}{{5.6}{27}{Test MAE against the absolute change in observed cooling degree-hours between the target hour and the same hour on the previous day, in 1\,$^\circ $C bins. The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }{figure.caption.51}{}}
-\newlabel{fig:mae_cooling@cref}{{[figure][6][5]5.6}{[1][27][]27}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.7}{\ignorespaces Predicted against actual demand of LightGBM for every test hour. Darker cells contain more hours, and points on the dashed diagonal are perfect forecasts.\relax }}{28}{figure.caption.52}\protected@file@percent }
-\newlabel{fig:pred_actual}{{5.7}{28}{Predicted against actual demand of LightGBM for every test hour. Darker cells contain more hours, and points on the dashed diagonal are perfect forecasts.\relax }{figure.caption.52}{}}
-\newlabel{fig:pred_actual@cref}{{[figure][7][5]5.7}{[1][28][]28}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.8}{\ignorespaces Actual demand, LightGBM and the \emph  {same hour yesterday} baseline in the week of the hottest day of the test period (23--29 June 2025).\relax }}{29}{figure.caption.53}\protected@file@percent }
-\newlabel{fig:forecast_heatwave}{{5.8}{29}{Actual demand, LightGBM and the \emph {same hour yesterday} baseline in the week of the hottest day of the test period (23--29 June 2025).\relax }{figure.caption.53}{}}
-\newlabel{fig:forecast_heatwave@cref}{{[figure][8][5]5.8}{[1][28][]29}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.9}{\ignorespaces Mean error of LightGBM over the test period, as a 30-day rolling mean. Negative values mean that the model under-predicts demand.\relax }}{29}{figure.caption.54}\protected@file@percent }
-\newlabel{fig:bias}{{5.9}{29}{Mean error of LightGBM over the test period, as a 30-day rolling mean. Negative values mean that the model under-predicts demand.\relax }{figure.caption.54}{}}
-\newlabel{fig:bias@cref}{{[figure][9][5]5.9}{[1][29][]29}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.3}Feature Importance and Ablation}{29}{section.5.3}\protected@file@percent }
-\newlabel{sec:ablation}{{5.3}{29}{Feature Importance and Ablation}{section.5.3}{}}
-\newlabel{sec:ablation@cref}{{[section][3][5]5.3}{[1][29][]29}}
+\newlabel{ch:results}{{5}{31}{Results and Discussion}{chapter.5}{}}
+\newlabel{ch:results@cref}{{[chapter][5][]5}{[1][31][]31}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Model Performance}{31}{section.5.1}\protected@file@percent }
+\newlabel{sec:comparison}{{5.1}{31}{Model Performance}{section.5.1}{}}
+\newlabel{sec:comparison@cref}{{[section][1][5]5.1}{[1][31][]31}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}Model Selection on the Validation Set}{31}{subsection.5.1.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Validation results with the selected hyperparameters. The best value per column is in bold.\relax }}{31}{table.caption.47}\protected@file@percent }
+\newlabel{tab:val_results}{{5.1}{31}{Validation results with the selected hyperparameters. The best value per column is in bold.\relax }{table.caption.47}{}}
+\newlabel{tab:val_results@cref}{{[table][1][5]5.1}{[1][31][]31}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.2}Test Set Results}{32}{subsection.5.1.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Test results (2025-01-01 to 2026-11-28). Errors in MWh; best value per column in bold (for ME, the value closest to zero).\relax }}{32}{table.caption.48}\protected@file@percent }
+\newlabel{tab:test_results}{{5.2}{32}{Test results (2025-01-01 to 2026-11-28). Errors in MWh; best value per column in bold (for ME, the value closest to zero).\relax }{table.caption.48}{}}
+\newlabel{tab:test_results@cref}{{[table][2][5]5.2}{[1][31][]32}}
+\@writefile{toc}{\contentsline {paragraph}{Baselines.}{32}{section*.49}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Linear regression and Ridge.}{32}{section*.50}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Random Forest.}{32}{section*.51}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{LightGBM.}{32}{section*.52}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Comparison with the validation set.}{33}{section*.53}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Key Findings and Error Analysis}{33}{section.5.2}\protected@file@percent }
+\newlabel{sec:error_analysis}{{5.2}{33}{Key Findings and Error Analysis}{section.5.2}{}}
+\newlabel{sec:error_analysis@cref}{{[section][2][5]5.2}{[1][33][]33}}
+\@writefile{toc}{\contentsline {paragraph}{Example of a typical week.}{33}{section*.54}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Actual demand, LightGBM and the \emph  {same hour yesterday} baseline in a typical test week (8--14 September 2025).\relax }}{34}{figure.caption.55}\protected@file@percent }
+\newlabel{fig:forecast_normal}{{5.1}{34}{Actual demand, LightGBM and the \emph {same hour yesterday} baseline in a typical test week (8--14 September 2025).\relax }{figure.caption.55}{}}
+\newlabel{fig:forecast_normal@cref}{{[figure][1][5]5.1}{[1][33][]34}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Errors over the Day and the Week}{34}{subsection.5.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces Test MAE by hour of day (New York local time). The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }}{34}{figure.caption.56}\protected@file@percent }
+\newlabel{fig:mae_hour}{{5.2}{34}{Test MAE by hour of day (New York local time). The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }{figure.caption.56}{}}
+\newlabel{fig:mae_hour@cref}{{[figure][2][5]5.2}{[1][34][]34}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by day of the week, with US federal holidays as a separate group. The lowest value in each column is shown in bold.\relax }}{35}{figure.caption.57}\protected@file@percent }
+\newlabel{fig:mae_day_type}{{5.3}{35}{Test MAE (MWh) by day of the week, with US federal holidays as a separate group. The lowest value in each column is shown in bold.\relax }{figure.caption.57}{}}
+\newlabel{fig:mae_day_type@cref}{{[figure][3][5]5.3}{[1][35][]35}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Actual demand, LightGBM and the \emph  {same hour yesterday} baseline in the week of Thanksgiving (24--30 November 2025).\relax }}{36}{figure.caption.58}\protected@file@percent }
+\newlabel{fig:forecast_holiday}{{5.4}{36}{Actual demand, LightGBM and the \emph {same hour yesterday} baseline in the week of Thanksgiving (24--30 November 2025).\relax }{figure.caption.58}{}}
+\newlabel{fig:forecast_holiday@cref}{{[figure][4][5]5.4}{[1][35][]36}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}Consistency across Seasons and Months}{36}{subsection.5.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by season. Winter is December--February, spring March--May, summer June--August and autumn September--November. The lowest value per season is in bold.\relax }}{36}{table.caption.59}\protected@file@percent }
+\newlabel{tab:mae_season}{{5.3}{36}{Test MAE (MWh) by season. Winter is December--February, spring March--May, summer June--August and autumn September--November. The lowest value per season is in bold.\relax }{table.caption.59}{}}
+\newlabel{tab:mae_season@cref}{{[table][3][5]5.3}{[1][36][]36}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Test MAE (MWh) for each month of the test period. The lowest value in each month is shown in bold.\relax }}{37}{figure.caption.60}\protected@file@percent }
+\newlabel{fig:mae_month}{{5.5}{37}{Test MAE (MWh) for each month of the test period. The lowest value in each month is shown in bold.\relax }{figure.caption.60}{}}
+\newlabel{fig:mae_month@cref}{{[figure][5][5]5.5}{[1][37][]37}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}Weather-Driven Errors}{37}{subsection.5.2.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.4}{\ignorespaces Test MAE (MWh) in the hottest and coldest hours. Hottest and coldest hours are defined by the observed temperature at the target hour. The lowest value per row is in bold.\relax }}{38}{table.caption.61}\protected@file@percent }
+\newlabel{tab:mae_conditions}{{5.4}{38}{Test MAE (MWh) in the hottest and coldest hours. Hottest and coldest hours are defined by the observed temperature at the target hour. The lowest value per row is in bold.\relax }{table.caption.61}{}}
+\newlabel{tab:mae_conditions@cref}{{[table][4][5]5.4}{[1][37][]38}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Test MAE against the absolute change in observed cooling degree-hours between the target hour and the same hour on the previous day, in 1\,$^\circ $C bins. The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }}{38}{figure.caption.62}\protected@file@percent }
+\newlabel{fig:mae_cooling}{{5.6}{38}{Test MAE against the absolute change in observed cooling degree-hours between the target hour and the same hour on the previous day, in 1\,$^\circ $C bins. The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }{figure.caption.62}{}}
+\newlabel{fig:mae_cooling@cref}{{[figure][6][5]5.6}{[1][38][]38}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.7}{\ignorespaces Predicted against actual demand of LightGBM for every test hour. Darker cells contain more hours, and points on the dashed diagonal are perfect forecasts.\relax }}{39}{figure.caption.63}\protected@file@percent }
+\newlabel{fig:pred_actual}{{5.7}{39}{Predicted against actual demand of LightGBM for every test hour. Darker cells contain more hours, and points on the dashed diagonal are perfect forecasts.\relax }{figure.caption.63}{}}
+\newlabel{fig:pred_actual@cref}{{[figure][7][5]5.7}{[1][39][]39}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.8}{\ignorespaces Actual demand, LightGBM and the \emph  {same hour yesterday} baseline in the week of the hottest day of the test period (23--29 June 2025).\relax }}{40}{figure.caption.64}\protected@file@percent }
+\newlabel{fig:forecast_heatwave}{{5.8}{40}{Actual demand, LightGBM and the \emph {same hour yesterday} baseline in the week of the hottest day of the test period (23--29 June 2025).\relax }{figure.caption.64}{}}
+\newlabel{fig:forecast_heatwave@cref}{{[figure][8][5]5.8}{[1][39][]40}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.9}{\ignorespaces Mean error of LightGBM over the test period, as a 30-day rolling mean. Negative values mean that the model under-predicts demand.\relax }}{40}{figure.caption.65}\protected@file@percent }
+\newlabel{fig:bias}{{5.9}{40}{Mean error of LightGBM over the test period, as a 30-day rolling mean. Negative values mean that the model under-predicts demand.\relax }{figure.caption.65}{}}
+\newlabel{fig:bias@cref}{{[figure][9][5]5.9}{[1][40][]40}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Feature Importance and Ablation}{40}{section.5.3}\protected@file@percent }
+\newlabel{sec:ablation}{{5.3}{40}{Feature Importance and Ablation}{section.5.3}{}}
+\newlabel{sec:ablation@cref}{{[section][3][5]5.3}{[1][40][]40}}
 \citation{shap}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.1}Feature Group Ablation}{30}{subsection.5.3.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.5}{\ignorespaces Feature group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.\relax }}{30}{table.caption.55}\protected@file@percent }
-\newlabel{tab:ablation}{{5.5}{30}{Feature group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.\relax }{table.caption.55}{}}
-\newlabel{tab:ablation@cref}{{[table][5][5]5.5}{[1][30][]30}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.2}SHAP Feature Importance}{30}{subsection.5.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5.10}{\ignorespaces The 20 most important features of LightGBM by mean absolute SHAP value on 3\,000 random test hours, coloured by feature group.\relax }}{31}{figure.caption.56}\protected@file@percent }
-\newlabel{fig:shap}{{5.10}{31}{The 20 most important features of LightGBM by mean absolute SHAP value on 3\,000 random test hours, coloured by feature group.\relax }{figure.caption.56}{}}
-\newlabel{fig:shap@cref}{{[figure][10][5]5.10}{[1][30][]31}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.6}{\ignorespaces Sum of the mean absolute SHAP values per feature group.\relax }}{31}{table.caption.57}\protected@file@percent }
-\newlabel{tab:shap_groups}{{5.6}{31}{Sum of the mean absolute SHAP values per feature group.\relax }{table.caption.57}{}}
-\newlabel{tab:shap_groups@cref}{{[table][6][5]5.6}{[1][31][]31}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.4}Limitations}{32}{section.5.4}\protected@file@percent }
-\newlabel{sec:limitations}{{5.4}{32}{Limitations}{section.5.4}{}}
-\newlabel{sec:limitations@cref}{{[section][4][5]5.4}{[1][32][]32}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {6}Conclusion and Future Work}{33}{chapter.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.1}Feature Group Ablation}{41}{subsection.5.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.5}{\ignorespaces Feature group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.\relax }}{41}{table.caption.66}\protected@file@percent }
+\newlabel{tab:ablation}{{5.5}{41}{Feature group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.\relax }{table.caption.66}{}}
+\newlabel{tab:ablation@cref}{{[table][5][5]5.5}{[1][41][]41}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.2}SHAP Feature Importance}{41}{subsection.5.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.10}{\ignorespaces The 20 most important features of LightGBM by mean absolute SHAP value on 3\,000 random test hours, coloured by feature group.\relax }}{42}{figure.caption.67}\protected@file@percent }
+\newlabel{fig:shap}{{5.10}{42}{The 20 most important features of LightGBM by mean absolute SHAP value on 3\,000 random test hours, coloured by feature group.\relax }{figure.caption.67}{}}
+\newlabel{fig:shap@cref}{{[figure][10][5]5.10}{[1][41][]42}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.6}{\ignorespaces Sum of the mean absolute SHAP values per feature group.\relax }}{42}{table.caption.68}\protected@file@percent }
+\newlabel{tab:shap_groups}{{5.6}{42}{Sum of the mean absolute SHAP values per feature group.\relax }{table.caption.68}{}}
+\newlabel{tab:shap_groups@cref}{{[table][6][5]5.6}{[1][42][]42}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}Limitations}{43}{section.5.4}\protected@file@percent }
+\newlabel{sec:limitations}{{5.4}{43}{Limitations}{section.5.4}{}}
+\newlabel{sec:limitations@cref}{{[section][4][5]5.4}{[1][43][]43}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Conclusion and Future Work}{44}{chapter.6}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:conclusion}{{6}{33}{Conclusion and Future Work}{chapter.6}{}}
-\newlabel{ch:conclusion@cref}{{[chapter][6][]6}{[1][33][]33}}
-\@writefile{toc}{\contentsline {section}{\numberline {6.1}Conclusion}{33}{section.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{RQ1: How accurate are the forecasts?}{33}{section*.58}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{RQ2: Which feature group contributes most?}{33}{section*.59}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Where the model still struggles.}{33}{section*.60}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.2}Future Work}{34}{section.6.2}\protected@file@percent }
+\newlabel{ch:conclusion}{{6}{44}{Conclusion and Future Work}{chapter.6}{}}
+\newlabel{ch:conclusion@cref}{{[chapter][6][]6}{[1][44][]44}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Conclusion}{44}{section.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{RQ1: How accurate are the forecasts?}{44}{section*.69}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{RQ2: Which feature group contributes most?}{44}{section*.70}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Where the model still struggles.}{44}{section*.71}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Future Work}{45}{section.6.2}\protected@file@percent }
 \bibstyle{plainnat}
 \bibdata{references}
 \bibcite{randomforest}{{1}{2001}{{Breiman}}{{}}}
@@ -307,26 +359,26 @@
 \bibcite{nyiso_lcr}{{4}{2025}{{New York Independent System Operator}}{{}}}
 \bibcite{openmeteo}{{5}{}{{Open-Meteo}}{{}}}
 \bibcite{eia_api}{{6}{}{{U.S. Energy Information Administration}}{{}}}
-\@writefile{toc}{\contentsline {chapter}{References}{35}{section*.61}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{References}{46}{section*.72}\protected@file@percent }
 \gdef \LT@i {\LT@entry 
     {4}{23.74998pt}\LT@entry 
     {4}{141.66808pt}\LT@entry 
     {4}{58.34724pt}\LT@entry 
     {1}{196.9429pt}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {A}Full Feature List}{36}{appendix.A}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Full Feature List}{47}{appendix.A}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:features}{{A}{36}{Full Feature List}{appendix.A}{}}
-\newlabel{app:features@cref}{{[appendix][1][2147483647]A}{[1][36][]36}}
-\@writefile{lot}{\contentsline {table}{\numberline {A.1}{\ignorespaces All 38 input features. Column names as in \texttt  {nyc\_model\_dataset.csv}.\relax }}{36}{table.A.1}\protected@file@percent }
-\newlabel{tab:full_features}{{A.1}{36}{All 38 input features. Column names as in \texttt {nyc\_model\_dataset.csv}.\relax }{table.A.1}{}}
-\newlabel{tab:full_features@cref}{{[table][1][2147483647,1]A.1}{[1][36][]36}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {B}Team Contributions}{38}{appendix.B}\protected@file@percent }
+\newlabel{app:features}{{A}{47}{Full Feature List}{appendix.A}{}}
+\newlabel{app:features@cref}{{[appendix][1][2147483647]A}{[1][47][]47}}
+\@writefile{lot}{\contentsline {table}{\numberline {A.1}{\ignorespaces All 38 input features. Column names as in \texttt  {nyc\_model\_dataset.csv}.\relax }}{47}{table.A.1}\protected@file@percent }
+\newlabel{tab:full_features}{{A.1}{47}{All 38 input features. Column names as in \texttt {nyc\_model\_dataset.csv}.\relax }{table.A.1}{}}
+\newlabel{tab:full_features@cref}{{[table][1][2147483647,1]A.1}{[1][47][]47}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {B}Team Contributions}{49}{appendix.B}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:team}{{B}{38}{Team Contributions}{appendix.B}{}}
-\newlabel{app:team@cref}{{[appendix][2][2147483647]B}{[1][38][]38}}
-\@writefile{lot}{\contentsline {table}{\numberline {B.1}{\ignorespaces Contribution of each member.\relax }}{38}{table.caption.63}\protected@file@percent }
-\newlabel{tab:contributions}{{B.1}{38}{Contribution of each member.\relax }{table.caption.63}{}}
-\newlabel{tab:contributions@cref}{{[table][1][2147483647,2]B.1}{[1][38][]38}}
-\gdef \@abspage@last{44}
+\newlabel{app:team}{{B}{49}{Team Contributions}{appendix.B}{}}
+\newlabel{app:team@cref}{{[appendix][2][2147483647]B}{[1][49][]49}}
+\@writefile{lot}{\contentsline {table}{\numberline {B.1}{\ignorespaces Contribution of each member.\relax }}{49}{table.caption.74}\protected@file@percent }
+\newlabel{tab:contributions}{{B.1}{49}{Contribution of each member.\relax }{table.caption.74}{}}
+\newlabel{tab:contributions@cref}{{[table][1][2147483647,2]B.1}{[1][49][]49}}
+\gdef \@abspage@last{56}

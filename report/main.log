@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.12.12)  24 DEC 2026 01:02
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.12.12)  24 DEC 2026 11:19
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1017,7 +1017,7 @@ LaTeX Info: Redefining \nameref on input line 55.
 \openout4 = `main.out'.
 
  (./sections/00_cover.tex
-<figures//hust_logo.jpg, id=191, 188.20313pt x 280.04625pt>
+<figures//hust_logo.jpg, id=252, 188.20313pt x 280.04625pt>
 File: figures//hust_logo.jpg Graphic file (type jpg)
 <use figures//hust_logo.jpg>
 Package pdftex.def Info: figures//hust_logo.jpg  used on input line 26.
@@ -1079,21 +1079,21 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \tf@lof=\write6
 \openout6 = `main.lof'.
 
- [4] (./main.lot
-Overfull \hbox (0.54582pt too wide) in paragraph at lines 17--17
+ [4] [5] (./main.lot
+Overfull \hbox (0.54582pt too wide) in paragraph at lines 18--18
  [][] [][]\T5/lmr/m/n/12 Test MAE (MWh) by sea-son. Win-ter is December--Februa
 ry, spring March-- 
  []
 
 LaTeX Font Info:    Trying to load font information for T5+lmtt on input line 2
-3.
+4.
 (/usr/share/texmf/tex/latex/lm/t5lmtt.fd
 File: t5lmtt.fd 2009/10/30 v1.6 Font defs for Latin Modern
 ))
 \tf@lot=\write7
 \openout7 = `main.lot'.
 
- [5
+ [6
 
 ] (./sections/01_introduction.tex
 Chapter 1.
@@ -1110,20 +1110,20 @@ Chapter 2.
 [3
 
 ]
-<figures//stuck_values.png, id=421, 451.25388pt x 291.39264pt>
+<figures//stuck_values.png, id=541, 451.25388pt x 291.39264pt>
 File: figures//stuck_values.png Graphic file (type png)
 <use figures//stuck_values.png>
 Package pdftex.def Info: figures//stuck_values.png  used on input line 79.
 (pdftex.def)             Requested size: 327.7763pt x 211.65662pt.
  [4] [5 <./figures//stuck_values.png>]
-<figures//daily_shape_by_year.png, id=439, 621.522pt x 283.2984pt>
+<figures//daily_shape_by_year.png, id=559, 621.522pt x 283.2984pt>
 File: figures//daily_shape_by_year.png Graphic file (type png)
 <use figures//daily_shape_by_year.png>
 Package pdftex.def Info: figures//daily_shape_by_year.png  used on input line 1
 02.
 (pdftex.def)             Requested size: 386.96027pt x 176.3867pt.
  [6 <./figures//daily_shape_by_year.png>] [7] [8] [9]
-<figures//split_timeline.png, id=482, 624.70187pt x 247.74156pt>
+<figures//split_timeline.png, id=599, 624.70187pt x 247.74156pt>
 File: figures//split_timeline.png Graphic file (type png)
 <use figures//split_timeline.png>
 Package pdftex.def Info: figures//split_timeline.png  used on input line 287.
@@ -1133,158 +1133,280 @@ Package pdftex.def Info: figures//split_timeline.png  used on input line 287.
 Chapter 3.
 [12
 
-] [13]) (./sections/04_modeling.tex [14]
+]
+<figures//demand_timeseries.png, id=626, 803.28105pt x 297.39105pt>
+File: figures//demand_timeseries.png Graphic file (type png)
+<use figures//demand_timeseries.png>
+Package pdftex.def Info: figures//demand_timeseries.png  used on input line 56.
+
+(pdftex.def)             Requested size: 432.48051pt x 160.11684pt.
+ [13 <./figures//demand_timeseries.png>]
+<figures//covid_dip.png, id=633, 803.28105pt x 297.39105pt>
+File: figures//covid_dip.png Graphic file (type png)
+<use figures//covid_dip.png>
+Package pdftex.def Info: figures//covid_dip.png  used on input line 70.
+(pdftex.def)             Requested size: 409.71692pt x 151.69011pt.
+<figures//hour_weekday_heatmap.png, id=636, 729.2043pt x 282.93706pt>
+File: figures//hour_weekday_heatmap.png Graphic file (type png)
+<use figures//hour_weekday_heatmap.png>
+Package pdftex.def Info: figures//hour_weekday_heatmap.png  used on input line 
+85.
+(pdftex.def)             Requested size: 218.51521pt x 84.78679pt.
+<figures//daily_profile_season.png, id=637, 803.28105pt x 441.93105pt>
+File: figures//daily_profile_season.png Graphic file (type png)
+<use figures//daily_profile_season.png>
+Package pdftex.def Info: figures//daily_profile_season.png  used on input line 
+92.
+(pdftex.def)             Requested size: 218.51521pt x 120.21309pt.
+ [14 <./figures//covid_dip.png>]
+<figures//holiday_effect.png, id=645, 731.01105pt x 369.66106pt>
+File: figures//holiday_effect.png Graphic file (type png)
+<use figures//holiday_effect.png>
+Package pdftex.def Info: figures//holiday_effect.png  used on input line 108.
+(pdftex.def)             Requested size: 409.71692pt x 207.18927pt.
+
+[15 <./figures//hour_weekday_heatmap.png> <./figures//daily_profile_season.png>
+ <./figures//holiday_effect.png>]
+<figures//acf_demand.png, id=654, 803.28105pt x 297.39105pt>
+File: figures//acf_demand.png Graphic file (type png)
+<use figures//acf_demand.png>
+Package pdftex.def Info: figures//acf_demand.png  used on input line 116.
+(pdftex.def)             Requested size: 409.71692pt x 151.69011pt.
+<figures//temp_vs_demand.png, id=656, 586.47105pt x 369.66106pt>
+File: figures//temp_vs_demand.png Graphic file (type png)
+<use figures//temp_vs_demand.png>
+Package pdftex.def Info: figures//temp_vs_demand.png  used on input line 131.
+(pdftex.def)             Requested size: 341.43307pt x 215.21016pt.
+ [16 <./figures//acf_demand.png>]
+<figures//temp_response_season.png, id=663, 803.28105pt x 297.39105pt>
+File: figures//temp_response_season.png Graphic file (type png)
+<use figures//temp_response_season.png>
+Package pdftex.def Info: figures//temp_response_season.png  used on input line 
+139.
+(pdftex.def)             Requested size: 432.48051pt x 160.11684pt.
+ [17 <./figures//temp_vs_demand.png> <./figures//temp_response_season.png>]
+<figures//heatwave_effect.png, id=671, 550.33604pt x 333.52605pt>
+File: figures//heatwave_effect.png Graphic file (type png)
+<use figures//heatwave_effect.png>
+Package pdftex.def Info: figures//heatwave_effect.png  used on input line 149.
+(pdftex.def)             Requested size: 318.66948pt x 193.1297pt.
+<figures//other_weather.png, id=673, 658.74104pt x 333.8874pt>
+File: figures//other_weather.png Graphic file (type png)
+<use figures//other_weather.png>
+Package pdftex.def Info: figures//other_weather.png  used on input line 158.
+(pdftex.def)             Requested size: 386.96027pt x 196.13594pt.
+ [18 <./figures//heatwave_effect.png>]
+<figures//temp_delay.png, id=681, 803.28105pt x 268.48305pt>
+File: figures//temp_delay.png Graphic file (type png)
+<use figures//temp_delay.png>
+Package pdftex.def Info: figures//temp_delay.png  used on input line 166.
+(pdftex.def)             Requested size: 432.48051pt x 144.55261pt.
+ [19 <./figures//other_weather.png> <./figures//temp_delay.png>]
+<figures//feature_correlation.png, id=690, 586.47105pt x 694.87605pt>
+File: figures//feature_correlation.png Graphic file (type png)
+<use figures//feature_correlation.png>
+Package pdftex.def Info: figures//feature_correlation.png  used on input line 1
+82.
+(pdftex.def)             Requested size: 386.96027pt x 458.48178pt.
+ [20]
+<figures//weather_delay.png, id=696, 590.08455pt x 311.84505pt>
+File: figures//weather_delay.png Graphic file (type png)
+<use figures//weather_delay.png>
+Package pdftex.def Info: figures//weather_delay.png  used on input line 192.
+(pdftex.def)             Requested size: 364.19667pt x 192.47113pt.
+ [21 <./figures//feature_correlation.png>]
+<figures//change_since_yesterday.png, id=704, 658.74104pt x 311.84505pt>
+File: figures//change_since_yesterday.png Graphic file (type png)
+<use figures//change_since_yesterday.png>
+Package pdftex.def Info: figures//change_since_yesterday.png  used on input lin
+e 203.
+(pdftex.def)             Requested size: 386.96027pt x 183.18756pt.
+ [22 <./figures//weather_delay.png>]
+<figures//feature_collinearity.png, id=712, 620.43794pt x 541.3023pt>
+File: figures//feature_collinearity.png Graphic file (type png)
+<use figures//feature_collinearity.png>
+Package pdftex.def Info: figures//feature_collinearity.png  used on input line 
+214.
+(pdftex.def)             Requested size: 341.43307pt x 297.89064pt.
+ [23 <./figures//change_since_yesterday.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 250--250
+[]|\T5/lmr/m/n/10.95 Demand is strongly self-
+ []
+
+
+Underfull \hbox (badness 1303) in paragraph at lines 250--250
+[]|\T5/lmr/m/n/10.95 Demand fol-lows a U-shape in
+ []
+
+
+Underfull \hbox (badness 2189) in paragraph at lines 250--250
+\T5/lmr/m/n/10.95 near 13.5$[]$C; the re-sponse in
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 250--250
+[]|\T5/lmr/m/n/10.95 Expect mod-est gains from
+ []
+
+
+Underfull \hbox (badness 2229) in paragraph at lines 250--250
+\T5/lmr/m/n/10.95 casts); Ridge sta-bi-lizes them;
+ []
+
+) (./sections/04_modeling.tex [24 <./figures//feature_collinearity.png>]
+[25]
 Chapter 4.
-[15
+[26
 
 ]
-<figures//tuning_ridge.png, id=521, 578.16pt x 289.08pt>
+<figures//tuning_ridge.png, id=789, 578.16pt x 289.08pt>
 File: figures//tuning_ridge.png Graphic file (type png)
 <use figures//tuning_ridge.png>
 Package pdftex.def Info: figures//tuning_ridge.png  used on input line 65.
 (pdftex.def)             Requested size: 318.66948pt x 159.33412pt.
- [16 <./figures//tuning_ridge.png>]
-<figures//tuning_rf.png, id=533, 1148.73164pt x 281.1303pt>
+ [27 <./figures//tuning_ridge.png>]
+<figures//tuning_rf.png, id=801, 1148.73164pt x 281.1303pt>
 File: figures//tuning_rf.png Graphic file (type png)
 <use figures//tuning_rf.png>
 Package pdftex.def Info: figures//tuning_rf.png  used on input line 99.
 (pdftex.def)             Requested size: 432.48051pt x 105.83969pt.
- [17 <./figures//tuning_rf.png>]
-<figures//tuning_lgbm.png, id=541, 839.0547pt x 338.9463pt>
+ [28 <./figures//tuning_rf.png>]
+<figures//tuning_lgbm.png, id=809, 839.0547pt x 338.9463pt>
 File: figures//tuning_lgbm.png Graphic file (type png)
 <use figures//tuning_lgbm.png>
 Package pdftex.def Info: figures//tuning_lgbm.png  used on input line 127.
 (pdftex.def)             Requested size: 432.48051pt x 174.7067pt.
-<figures//lgbm_learning_curve.png, id=543, 671.02695pt x 283.2984pt>
+<figures//lgbm_learning_curve.png, id=811, 671.02695pt x 283.2984pt>
 File: figures//lgbm_learning_curve.png Graphic file (type png)
 <use figures//lgbm_learning_curve.png>
 Package pdftex.def Info: figures//lgbm_learning_curve.png  used on input line 1
 31.
 (pdftex.def)             Requested size: 364.19667pt x 153.76128pt.
 
-[18 <./figures//tuning_lgbm.png>]) (./sections/05_results.tex [19 <./figures//l
+[29 <./figures//tuning_lgbm.png>]) (./sections/05_results.tex [30 <./figures//l
 gbm_learning_curve.png>]
 Chapter 5.
-[20
+[31
 
-] [21]
-<figures//forecast_normal_week.png, id=580, 803.28105pt x 297.39105pt>
+] [32]
+<figures//forecast_normal_week.png, id=847, 803.28105pt x 297.39105pt>
 File: figures//forecast_normal_week.png Graphic file (type png)
 <use figures//forecast_normal_week.png>
 Package pdftex.def Info: figures//forecast_normal_week.png  used on input line 
 113.
 (pdftex.def)             Requested size: 432.48051pt x 149.30836pt.
- [22]
-<figures//mae_by_hour.png, id=589, 803.28105pt x 297.39105pt>
+ [33]
+<figures//mae_by_hour.png, id=857, 803.28105pt x 297.39105pt>
 File: figures//mae_by_hour.png Graphic file (type png)
 <use figures//mae_by_hour.png>
 Package pdftex.def Info: figures//mae_by_hour.png  used on input line 129.
 (pdftex.def)             Requested size: 386.96027pt x 143.26338pt.
- [23 <./figures//forecast_normal_week.png> <./figures//mae_by_hour.png>]
-<figures//mae_by_day_type.png, id=598, 618.6312pt x 333.52605pt>
+ [34 <./figures//forecast_normal_week.png> <./figures//mae_by_hour.png>]
+<figures//mae_by_day_type.png, id=866, 618.6312pt x 333.52605pt>
 File: figures//mae_by_day_type.png Graphic file (type png)
 <use figures//mae_by_day_type.png>
 Package pdftex.def Info: figures//mae_by_day_type.png  used on input line 137.
 (pdftex.def)             Requested size: 386.96027pt x 208.6212pt.
-<figures//forecast_holiday_week.png, id=601, 803.28105pt x 297.39105pt>
+<figures//forecast_holiday_week.png, id=869, 803.28105pt x 297.39105pt>
 File: figures//forecast_holiday_week.png Graphic file (type png)
 <use figures//forecast_holiday_week.png>
 Package pdftex.def Info: figures//forecast_holiday_week.png  used on input line
  148.
 (pdftex.def)             Requested size: 432.48051pt x 160.11684pt.
- [24 <./figures//mae_by_day_type.png>] [25 <./figures//forecast_holiday_week.pn
+ [35 <./figures//mae_by_day_type.png>] [36 <./figures//forecast_holiday_week.pn
 g>]
-<figures//mae_by_month.png, id=615, 527.571pt x 572.73975pt>
+<figures//mae_by_month.png, id=883, 527.571pt x 572.73975pt>
 File: figures//mae_by_month.png Graphic file (type png)
 <use figures//mae_by_month.png>
 Package pdftex.def Info: figures//mae_by_month.png  used on input line 183.
 (pdftex.def)             Requested size: 364.19667pt x 395.38312pt.
- [26 <./figures//mae_by_month.png>]
-<figures//mae_vs_cooling_change.png, id=624, 803.28105pt x 297.39105pt>
+ [37 <./figures//mae_by_month.png>]
+<figures//mae_vs_cooling_change.png, id=892, 803.28105pt x 297.39105pt>
 File: figures//mae_vs_cooling_change.png Graphic file (type png)
 <use figures//mae_vs_cooling_change.png>
 Package pdftex.def Info: figures//mae_vs_cooling_change.png  used on input line
  220.
 (pdftex.def)             Requested size: 386.96027pt x 143.26338pt.
- [27 <./figures//mae_vs_cooling_change.png>]
-<figures//pred_vs_actual.png, id=632, 440.847pt x 358.4592pt>
+ [38 <./figures//mae_vs_cooling_change.png>]
+<figures//pred_vs_actual.png, id=900, 440.847pt x 358.4592pt>
 File: figures//pred_vs_actual.png Graphic file (type png)
 <use figures//pred_vs_actual.png>
 Package pdftex.def Info: figures//pred_vs_actual.png  used on input line 234.
 (pdftex.def)             Requested size: 273.14923pt x 222.10019pt.
-<figures//forecast_heatwave_week.png, id=635, 803.28105pt x 297.39105pt>
+<figures//forecast_heatwave_week.png, id=903, 803.28105pt x 297.39105pt>
 File: figures//forecast_heatwave_week.png Graphic file (type png)
 <use figures//forecast_heatwave_week.png>
 Package pdftex.def Info: figures//forecast_heatwave_week.png  used on input lin
 e 245.
 (pdftex.def)             Requested size: 432.48051pt x 160.11684pt.
- [28 <./figures//pred_vs_actual.png>]
-<figures//bias_over_time.png, id=642, 803.28105pt x 297.39105pt>
+ [39 <./figures//pred_vs_actual.png>]
+<figures//bias_over_time.png, id=910, 803.28105pt x 297.39105pt>
 File: figures//bias_over_time.png Graphic file (type png)
 <use figures//bias_over_time.png>
 Package pdftex.def Info: figures//bias_over_time.png  used on input line 252.
 (pdftex.def)             Requested size: 409.71692pt x 151.69011pt.
- [29 <./figures//forecast_heatwave_week.png> <./figures//bias_over_time.png>]
-<figures//shap_summary.png, id=651, 658.74104pt x 579.24405pt>
+ [40 <./figures//forecast_heatwave_week.png> <./figures//bias_over_time.png>]
+<figures//shap_summary.png, id=919, 658.74104pt x 579.24405pt>
 File: figures//shap_summary.png Graphic file (type png)
 <use figures//shap_summary.png>
 Package pdftex.def Info: figures//shap_summary.png  used on input line 301.
 (pdftex.def)             Requested size: 364.19667pt x 320.24686pt.
- [30] [31 <./figures//shap_summary.png>]
+ [41] [42 <./figures//shap_summary.png>]
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 3
 37.
  (/usr/share/texmf/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2009/10/30 v1.6 Font defs for Latin Modern
-)) (./sections/06_conclusion.tex [32]
+)) (./sections/06_conclusion.tex [43]
 Chapter 6.
-[33
+[44
 
-]) [34] (./main.bbl
+]) [45] (./main.bbl
 Underfull \hbox (badness 2635) in paragraph at lines 36--40
 []\T5/lmr/m/n/12 Open-Meteo.  His-tor-i-cal weather API.  []$\T5/lmtt/m/n/12 ht
 tps : / / open-[]meteo . com / en / docs /
  []
 
-) (./sections/appendix_a_features.tex [35
+) (./sections/appendix_a_features.tex [46
 
 
 ]
 Appendix A.
-[36
+[47
 
-]) (./sections/appendix_b_team.tex [37]
+]) (./sections/appendix_b_team.tex [48]
 Appendix B.
-) [38
+) [49
 
 ] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 0D662F50ACC01A206B0583ECE3457D34;7753.
+(rerunfilecheck)             Checksum: D101D2EB843A038F19A3A958068B60A1;11019.
  ) 
 Here is how much of TeX's memory you used:
- 25693 strings out of 479735
- 481893 string characters out of 5885476
- 750977 words of memory out of 5000000
- 43124 multiletter control sequences out of 15000+600000
- 579059 words of font info for 72 fonts, out of 8000000 for 9000
+ 25913 strings out of 479735
+ 487578 string characters out of 5885476
+ 751978 words of memory out of 5000000
+ 43294 multiletter control sequences out of 15000+600000
+ 585254 words of font info for 76 fonts, out of 8000000 for 9000
  264 hyphenation exceptions out of 8191
- 84i,12n,80p,974b,904s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 84i,14n,80p,974b,904s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texmf/fonts/enc/dvips/lm/lm-ts1.enc}{/usr/share/texmf/fonts/enc/d
-vips/lm/lm-t5.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/shar
-e/texmf/fonts/enc/dvips/lm/lm-mathex.enc}{/usr/share/texmf/fonts/enc/dvips/lm/l
-m-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}</usr/share/texmf/f
+vips/lm/lm-t5.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/shar
+e/texmf/fonts/enc/dvips/lm/lm-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-ma
+thex.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}</usr/share/texmf/f
 onts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx12.
 pfb></usr/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/
-type1/public/lm/lmmi12.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></
-usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/p
-ublic/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr17.pfb></usr/shar
-e/texmf/fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/
-lmri12.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf
-/fonts/type1/public/lm/lmsy8.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt12
-.pfb>
-Output written on main.pdf (44 pages, 2685112 bytes).
+type1/public/lm/lmmi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb><
+/usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/
+public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></usr/sha
+re/texmf/fonts/type1/public/lm/lmr17.pfb></usr/share/texmf/fonts/type1/public/l
+m/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri12.pfb></usr/share/texmf
+/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy8
+.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts
+/type1/public/lm/lmtt12.pfb>
+Output written on main.pdf (56 pages, 4768376 bytes).
 PDF statistics:
- 829 PDF objects out of 1000 (max. 8388607)
- 702 compressed objects within 8 object streams
- 169 named destinations out of 1000 (max. 500000)
- 477 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1114 PDF objects out of 1200 (max. 8388607)
+ 910 compressed objects within 10 object streams
+ 207 named destinations out of 1000 (max. 500000)
+ 672 words of extra memory for PDF output out of 10000 (max. 10000000)
 
