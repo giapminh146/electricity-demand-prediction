@@ -30,7 +30,7 @@ Run them from the project root, in order:
 |---|---|
 | `01_data_preparation` | Download and clean the data, build the features, split by time |
 | `02_eda` | Explore the training set |
-| `03_baselines_and_ridge` | Naive baselines and Ridge tuning |
+| `03_ridge_regression` | Ridge tuning, compared with the naive baselines |
 | `04_linear_regression` | Linear regression |
 | `05_random_forest` | Random Forest tuning |
 | `06_lightgbm` | LightGBM tuning |
@@ -39,7 +39,7 @@ Run them from the project root, in order:
 ## Folders
 
 - `data/`: raw downloads and processed datasets
-- `utils/`: shared code for loading data, metrics and plots
+- `utils/`: shared code for loading data, the naive baselines, metrics and plots
 - `params/`: selected hyperparameters of each model
 - `results/`: metrics and predictions
 - `report/`: LaTeX report ([PDF](report/main.pdf), [how to build it](report/README.md))
