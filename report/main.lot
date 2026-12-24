@@ -1,23 +1,26 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Data sources.\relax }}{3}{table.caption.4}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Cleaning log: number of hours affected by each rule.\relax }}{5}{table.caption.6}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces Feature groups (full list in \cref {app:features}).\relax }}{6}{table.caption.7}%
-\contentsline {table}{\numberline {2.4}{\ignorespaces Chronological train / validation / test split (dates in New York local time).\relax }}{7}{table.caption.8}%
-\contentsline {table}{\numberline {2.5}{\ignorespaces Target (demand, MWh) per split.\relax }}{8}{table.caption.10}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Data sources used in the project.\relax }}{3}{table.caption.4}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Data problems found during data cleaning.\relax }}{6}{table.caption.12}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Handling of the 114 missing demand hours in each role.\relax }}{6}{table.caption.13}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Feature groups (full list in \cref {app:features}).\relax }}{9}{table.caption.17}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Train, validation and test periods.\relax }}{10}{table.caption.18}%
+\contentsline {table}{\numberline {2.6}{\ignorespaces Demand (MWh) in each split.\relax }}{11}{table.caption.20}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces EDA insights and their implications for modelling.\relax }}{11}{table.caption.15}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Feature groups and their relation with demand (training set).\relax }}{13}{table.caption.21}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces EDA insights and their implications for modelling.\relax }}{25}{table.caption.36}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Selected hyperparameters (lowest validation MAE).\relax }}{14}{table.caption.21}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Values tried for Random Forest and the selected configuration.\relax }}{28}{table.caption.42}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Search space of LightGBM and the selected configuration.\relax }}{29}{table.caption.44}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces Validation results with the selected hyperparameters (Experiment E1).\relax }}{15}{table.caption.22}%
-\contentsline {table}{\numberline {5.2}{\ignorespaces Test results, 2025-01-01 to 2026-11-28, imputed hours excluded (Experiment E2). Best value per column in bold.\relax }}{15}{table.caption.23}%
-\contentsline {table}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by season (Experiment E3).\relax }}{16}{table.caption.25}%
-\contentsline {table}{\numberline {5.4}{\ignorespaces Test MAE (MWh) of the best model under difficult conditions (Experiment E3).\relax }}{16}{table.caption.26}%
-\contentsline {table}{\numberline {5.5}{\ignorespaces Feature-group ablation on the best model with the same hyperparameters, test set (Experiment E4).\relax }}{17}{table.caption.28}%
-\contentsline {table}{\numberline {5.6}{\ignorespaces Top 15 features by mean absolute SHAP value\nobreakspace {}\citep {shap} (Experiment E5).\relax }}{18}{table.caption.30}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Validation results with the selected hyperparameters. The best value per column is in bold.\relax }}{31}{table.caption.47}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Test results (2025-01-01 to 2026-11-28). Errors in MWh; best value per column in bold (for ME, the value closest to zero).\relax }}{32}{table.caption.48}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by season. Winter is December--February, spring March--May, summer June--August and autumn September--November. The lowest value per season is in bold.\relax }}{36}{table.caption.59}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Test MAE (MWh) in the hottest and coldest hours. Hottest and coldest hours are defined by the observed temperature at the target hour. The lowest value per row is in bold.\relax }}{38}{table.caption.61}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Feature group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.\relax }}{41}{table.caption.66}%
+\contentsline {table}{\numberline {5.6}{\ignorespaces Sum of the mean absolute SHAP values per feature group.\relax }}{42}{table.caption.68}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces All 38 input features. Column names as in \texttt {nyc\_model\_dataset.csv}.\relax }}{21}{table.A.1}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces All 38 input features. Column names as in \texttt {nyc\_model\_dataset.csv}.\relax }}{47}{table.A.1}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Contribution of each member.\relax }}{23}{table.caption.33}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Contribution of each member.\relax }}{49}{table.caption.74}%

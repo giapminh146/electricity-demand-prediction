@@ -1,6 +1,6 @@
 % =====================================================================
 % Chapter 6 - Conclusion and Future Work
-% Owner: <name>  (write after Chapter 5 is filled)
+% Owner: <name>
 % =====================================================================
 \chapter{Conclusion and Future Work}
 \label{ch:conclusion}
@@ -9,16 +9,27 @@
 
 In this project we built a complete pipeline to forecast New York City's hourly electricity demand one day ahead: we crawled demand from the EIA API and weather from the Open-Meteo API, cleaned the data, built 38 features from past demand, the calendar and the weather, and compared two naive baselines with models of increasing complexity: linear regression, Ridge regression, Random Forest and LightGBM.
 
-\todo{RQ1: best model and its test MAE / MAPE, and its improvement over the same-hour-last-week baseline (\cref{tab:test_results}).}
+\paragraph{RQ1: How accurate are the forecasts?}
+Past demand, calendar and weather features predict demand 24 hours ahead clearly better than naive forecasts.
+All four trained models beat both baselines on the test set (\cref{tab:test_results}).
+LightGBM, the final model chosen on the validation set, reaches a test MAE of 274 MWh (MAPE 4.44\%), which is 26\% lower than that of \emph{same hour yesterday} and 49\% lower than that of \emph{same hour last week}.
+Random Forest is similarly accurate, with a slightly lower test MAE of 267 MWh, while linear regression and Ridge reach 306 MWh.
+The tree-based models are therefore the most accurate, but even a simple linear model improves on the baselines.
 
-\todo{RQ2: which feature group contributes most, from \cref{tab:ablation} and \cref{tab:shap_top}.}
+\paragraph{RQ2: Which feature group contributes most?}
+Past demand contributes most.
+In the ablation study, adding it to the calendar features lowers the MAE of LightGBM by 140 MWh, whereas adding the weather features lowers it by only a further 13 MWh (\cref{tab:ablation}).
+The SHAP values agree: past demand accounts for 61\% of the total importance, followed by the calendar with 24\% and the weather with 15\% (\cref{tab:shap_groups}).
 
-\todo{One sentence on where the model still struggles (\cref{sec:error_analysis}).}
+\paragraph{Where the model still struggles.}
+The largest errors of LightGBM occur in extreme weather and when the weather changes suddenly (\cref{sec:error_analysis}).
+In the hottest 5\% of hours, its MAE rises to 768 MWh, almost three times its overall MAE, and in the coldest 5\% it is less accurate than \emph{same hour yesterday}.
+It also under-predicts the highest demand peaks, which matter most to grid operators, so these situations are the most important ones to improve.
 
 \section{Future Work}
 
 \begin{itemize}
-  \item Evaluate with archived day-ahead weather forecasts instead of observed weather, for example from Open-Meteo's Previous Runs API, to measure accuracy under realistic conditions.
+  \item Add day-ahead weather forecasts as features, using archived forecasts, for example from Open-Meteo's Previous Runs API, so that the model knows when the weather is about to change.
   \item Extend the holiday calendar with New York State holidays and other low-demand days.
   \item Use weather from more locations, or weight locations by where demand is concentrated.
   \item Compare with time-series and deep learning models such as SARIMAX, Prophet or LSTM.

@@ -14,7 +14,6 @@
 | `sections/appendix_*.tex` | Appendices | | Feature list done; fill team table |
 
 Gray `[TODO: ...]` text in the PDF marks what is still missing. A gray `–` in a table is a number still to fill.
-The last page of the PDF ("Experiment Checklist") says which experiment fills which table.
 
 ## Rules (so the chapters look like one report)
 
@@ -51,4 +50,3 @@ latexmk -c                 # remove build files
 ```
 Or upload the whole folder as a zip to Overleaf (New Project → Upload Project).
 
-Before submitting: set `\showplanfalse` in `main.tex` to hide the experiment checklist.

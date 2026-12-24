@@ -1,16 +1,12 @@
 {
   "params": {
-    "objective": "huber",
-    "subsample": 0.8,
-    "reg_lambda": 1,
+    "objective": "l1",
+    "n_estimators": 1000,
+    "learning_rate": 0.03,
     "num_leaves": 15,
-    "n_estimators": 2000,
-    "min_child_samples": 100,
-    "learning_rate": 0.01,
-    "colsample_bytree": 0.5,
-    "alpha": 400
+    "min_child_samples": 20
   },
-  "final_n_trees": 2403,
+  "final_n_trees": 1000,
   "features": [
     "demand_lag_24h",
     "demand_lag_25h",

@@ -1,199 +1,152 @@
 % =====================================================================
 % Chapter 4 - Modeling
 % Owner: <name>
-% Baseline part (Sections 4.1-4.2, Ridge rows of Table 4.1) follows
+% Baseline part (Sections 4.1-4.2) follows
 % 03_baselines.ipynb and results/baseline_03/.
-% Owner of RF / LightGBM: fill the tuning figures and the
-% selected-values table for your models.
 % =====================================================================
 \chapter{Modeling}
 \label{ch:modeling}
 
-Every forecast in this project is issued 24 hours before its target hour, so a predictor may only use information available at the issue time.
-We first establish a set of reference forecasts: three persistence rules that need no training, and three linear models that are trained on the project's features (\cref{sec:baselines}).
-The non-linear tree ensembles (\cref{sec:ml_models}) must beat these references to justify their complexity.
+We first define two baselines that need no training (\cref{sec:baselines}).
+The machine learning models (\cref{sec:ml_models}) must beat these baselines to justify their complexity.
 
 \section{Baseline Models}
 \label{sec:baselines}
 
-\subsection{Persistence forecasts}
-\label{sec:persistence}
-
-Naive forecasts are the standard reference in load forecasting: a model is only useful if it beats them.
-They need no training and copy an earlier observation of the target series:
+Naive forecasts are the standard reference in load forecasting. The first baseline assumes the next day's demand is the same as the previous day's demand. The second baseline follows the weekly routine but repeats older demand, so it is usually less accurate; the first is therefore the harder reference (\cref{sec:metrics}).
+They need no training:
 \begin{align}
   \text{Same hour yesterday:}\quad \hat{y}_t &= y_{t-24}, \label{eq:daily} \\
-  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}, \label{eq:weekly} \\
-  \text{Mean of two lags:}\quad \hat{y}_t &= \tfrac{1}{2}\left(y_{t-24} + y_{t-168}\right). \label{eq:mean}
+  \text{Same hour last week:}\quad \hat{y}_t &= y_{t-168}. \label{eq:weekly}
 \end{align}
-Daily persistence \eqref{eq:daily} follows short-term changes such as a heatwave but copies the wrong day type on Mondays (from Sunday) and Saturdays (from Friday).
-Weekly persistence \eqref{eq:weekly} keeps the day type but reacts a week late to weather.
-Their mean \eqref{eq:mean} is a simple compromise between the two.
-The lags are counted in elapsed UTC hours, so the corresponding New York wall-clock hour can shift by one hour around daylight saving transitions.
-Missing lagged values are filled forward with the most recent valid observation (\cref{ch:data}).
-Weekly persistence is the reference of the improvement score (\cref{sec:metrics}).
-
-\subsection{Linear baselines}
-\label{sec:linear_baselines}
-
-The trained baselines are linear in the features.
-They show how much of the forecasting problem can be solved without modelling non-linear effects or interactions, and therefore how much the tree ensembles really add.
-
-\paragraph{Linear regression (OLS).}
-Ordinary least squares on all 38 features of the main feature set (\cref{tab:linear_variants}).
-It has no hyperparameters.
-
-\paragraph{Ridge regression.}
-Linear regression with an L2 penalty on the coefficients,
-\begin{equation}
-  \hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta}\; \sum_{t}\left(y_t - \beta_0 - \mathbf{x}_t^\top\boldsymbol\beta\right)^2 + \alpha \sum_{j}\beta_j^2 ,
-\end{equation}
-which shrinks the coefficients and keeps them stable when features are strongly correlated, as the demand lags are.
-We train two operational variants that differ only in their inputs (\cref{tab:linear_variants}):
-\begin{itemize}
-  \item \textbf{Ridge (calendar + demand)}: the 12 past-demand features and the 12 calendar features (24 in total), without any weather input.
-  \item \textbf{Ridge (+ issue-time weather)}: the full set of 38 features, adding the 14 weather features. These are historical weather values timestamped at or before the issue time, so they describe the weather of the day before the target, not of the target hour itself.
-\end{itemize}
-
-\paragraph{Conditional weather diagnostic.}
-A third Ridge model replaces the issue-time weather by the weather \emph{measured at the target hour}.
-This information is not available when the forecast is issued, so the model is not operational and is scored on validation only.
-It estimates an upper bound of what a perfect day-ahead weather forecast could add to a linear model.
-
-\begin{table}[H]
-  \centering
-  \caption{Inputs of the linear baselines. Feature groups are listed in \cref{app:features}.}
-  \label{tab:linear_variants}
-  \begin{tabular}{l c c c r}
-    \toprule
-    \textbf{Model} & \textbf{Past demand} & \textbf{Calendar} & \textbf{Weather} & \textbf{\#} \\
-    \midrule
-    Linear regression                    & \checkmark & \checkmark & issue time  & 38 \\
-    Ridge (calendar + demand)            & \checkmark & \checkmark & --          & 24 \\
-    Ridge (+ issue-time weather)         & \checkmark & \checkmark & issue time  & 38 \\
-    Ridge (target-time weather)$^\dagger$ & \checkmark & \checkmark & target hour & 38 \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\footnotesize $^\dagger$ Conditional diagnostic, not operational; validation only.
-\end{table}
-
-\paragraph{Preprocessing.}
-All linear models are a pipeline of a \texttt{StandardScaler} followed by the regression, so the features are standardized with statistics of the fitting data only.
-Hours whose target was imputed during cleaning (\texttt{demand\_is\_imputed}) are excluded from fitting and from scoring.
-Ridge is solved exactly with the SVD solver.
-
-\paragraph{Point-in-time audit.}
-The cleaning step of \cref{ch:data} detects spikes and stuck readings on the whole series, which could in principle leak information from after the issue time into the lag features.
-To check this, the baseline notebook rebuilds every past-demand and weather predictor from the raw archive using only data up to the forecast time: invalid values are discarded, a stuck reading is only flagged at its third identical consecutive value, and gaps are filled backward-looking.
-The rebuilt predictors match the processed ones on the training, validation and test splits up to a maximum absolute difference of $9.1\times10^{-13}$, and four checks that perturb future values leave past predictors unchanged.
-The features used by all models are therefore causal on this archive; whether the archive values themselves were published on time remains unverified.
 
 \section{Machine Learning Models}
 \label{sec:ml_models}
 
-The non-linear models receive the same 38 features as linear regression and Ridge (+ issue-time weather), so differences in accuracy come from the models and not from their inputs.
+All trained models receive the same 38 features, so differences in accuracy come from the models and not from their inputs.
+The models are introduced in order of increasing complexity.
+
+\paragraph{Linear regression.}
+Ordinary least squares regression, which predicts demand as a weighted sum of the features.
+It is the simplest trained model and serves as the reference for the others.
+
+\paragraph{Ridge regression.}
+Linear regression with an L2 penalty $\alpha \sum_j \beta_j^2$ on the coefficients.
+The penalty shrinks the coefficients and keeps the model stable when features are correlated. We compare it with linear regression to show whether regularization helps.
 
 \paragraph{Random Forest.}
 An ensemble of decision trees, each trained on a bootstrap sample of the data, whose predictions are averaged~\citep{randomforest}.
-At each split, a tree considers only a random subset of the features, which makes the trees less similar and their average more accurate.
-It is our first non-linear model: it captures non-linear effects and interactions between features without feature scaling.
-A single deep tree overfits the training data; averaging many trees and requiring a minimum number of samples per leaf reduce this.
+It is our first non-linear model.
 
 \paragraph{Gradient boosting (LightGBM).}
-An ensemble of trees built sequentially, each new tree correcting the errors of the previous ones~\citep{lightgbm}.
-It is usually the strongest model on tabular data of this kind and is expected to perform best.
+An ensemble of decision trees built one after another, each fitted to the errors of the trees before it. For this problem we use the LightGBM implementation~\citep{lightgbm} rather than another boosting for two reasons.
+First, its histogram-based, leaf-wise tree growth trains quickly, which makes a random search over many configurations affordable.
+Second, it handles categorical features directly, so the hour, day of the week and month need no one-hot encoding.
+Gradient boosting is usually among the strongest models on tabular data, so we expect it to perform best.
 
 \section{Model Training and Tuning}
 \label{sec:tuning}
 
-The data is split chronologically: training from 15 January 2019 to 31 December 2023 (43\,490 observed hours), validation in 2024 (8\,781 observed hours) and test from 1 January 2025 to 28 November 2026 (16\,615 observed hours).
-All models are trained on the training set and compared on the validation set.
-Persistence forecasts and linear regression have no hyperparameters.
+All models are trained on the training set, and their hyperparameters are chosen by the validation MAE.
+The selected configuration of each model is then retrained on the training and validation sets together and evaluated once on the test set, with fixed random seeds.
 
-\paragraph{Ridge.}
-For each Ridge variant, $\alpha$ is chosen from $\{0.01, 0.1, 1, 10, 100, 1000\}$ by the unrounded validation MAE; ties are broken towards the smaller $\alpha$.
-The validation curves are flat for $\alpha \le 10$, where all values lie within 0.1~MWh, and rise only for $\alpha \ge 100$ (\cref{fig:tuning_ridge}).
-With more than 43\,000 training hours and 24--38 features, the penalty has little effect unless it is very strong.
-The selected values are $\alpha = 10$ for Ridge (calendar + demand) and $\alpha = 1$ for Ridge (+ issue-time weather) (\cref{tab:hparams}).
-The choices are frozen before the test set is loaded.
+\subsection{Linear and Ridge Regression}
+\label{sec:tuning_linear}
 
-\paragraph{Random Forest and LightGBM.}
-These models have many hyperparameters, so we tune only those that are likely to affect the results.
-For each of them, we train the model with several values while keeping the others fixed, and plot the validation MAE against the value (\cref{fig:tuning}).
-We select the value with the lowest validation MAE, preferring the simpler setting when the difference is small.
-\todo{Owner: name the hyperparameters tuned for each model and the values tried.}
+Linear regression has no hyperparameters, so it is trained once with all features.
+It reaches a validation MAE of 265.6 MWh.
 
-\paragraph{Final refit.}
-The selected configuration of each model (\cref{tab:hparams}) is retrained on the training and validation sets together (52\,271 observed hours) and evaluated once on the test set.
-No choice is made on test scores.
-Random seeds are fixed for reproducibility.
+For Ridge, we try six values of the penalty strength $\alpha$: 0.01, 0.1, 1, 10, 100 and 1\,000.
+The validation MAE is almost the same for all values up to 10 and then rises, reaching 273.5 MWh at $\alpha = 1\,000$ (\cref{fig:tuning_ridge}).
+We select $\alpha = 1$, which has the lowest validation MAE (265.6 MWh).
+Regularization therefore brings almost no improvement over linear regression.
+A likely reason is that the training set is large compared with the number of features, so the coefficients are already stable without a penalty.
 
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.32\textwidth}
-    \centering
-    \IfFileExists{figures/tuning_ridge.png}{\includegraphics[width=\textwidth]{tuning_ridge.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_ridge.png}}}}
-    \caption{Ridge}
-    \label{fig:tuning_ridge}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.32\textwidth}
-    \centering
-    \IfFileExists{figures/tuning_rf.png}{\includegraphics[width=\textwidth]{tuning_rf.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_rf.png}}}}
-    \caption{Random Forest}
-    \label{fig:tuning_rf}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.32\textwidth}
-    \centering
-    \IfFileExists{figures/tuning_lgbm.png}{\includegraphics[width=\textwidth]{tuning_lgbm.png}}{\fbox{\parbox[c][3.5cm][c]{0.9\textwidth}{\centering\textcolor{gray}{tuning\_lgbm.png}}}}
-    \caption{LightGBM}
-    \label{fig:tuning_lgbm}
-  \end{subfigure}
-  \caption{Validation MAE for different hyperparameter values. For Ridge, one line per variant over $\alpha$ on a log scale; the dashed line is the conditional diagnostic.}
-  \label{fig:tuning}
-\end{figure}
+\fig{tuning_ridge.png}{Validation MAE of Ridge for different values of the penalty strength $\alpha$. The selected value is marked.}{fig:tuning_ridge}{0.7}
+
+\subsection{Random Forest}
+\label{sec:tuning_rf}
+
+We tune the three hyperparameters of Random Forest that are most likely to affect the results (\cref{tab:rf_space}).
+The number of trees determines how many predictions are averaged.
+The share of features per split is the part of the features that a tree may choose from at each split. A smaller share makes the trees less similar to each other.
+The minimum number of hours per leaf limits how detailed each tree can become, which reduces overfitting.
+
+We vary one hyperparameter at a time and keep the other two at their default values.
+The default configuration has 100 trees, uses all features at each split and allows leaves with a single hour.
+For each hyperparameter, we select the value with the lowest validation MAE, and we then combine the three selected values into the final configuration.
 
 \begin{table}[H]
   \centering
-  \caption{Selected hyperparameters for the final refit.}
-  \label{tab:hparams}
+  \caption{Values tried for Random Forest and the selected configuration.}
+  \label{tab:rf_space}
   \begin{tabular}{l l l}
     \toprule
-    \textbf{Model} & \textbf{Hyperparameter} & \textbf{Selected value} \\
+    \textbf{Hyperparameter} & \textbf{Values tried} & \textbf{Selected} \\
     \midrule
-    Persistence forecasts         & --       & -- \\
-    Linear regression             & --       & -- \\
-    \midrule
-    Ridge (calendar + demand)     & $\alpha$ & 10 \\
-    Ridge (+ issue-time weather)  & $\alpha$ & 1 \\
-    \midrule
-    Random Forest & \texttt{min\_samples\_leaf} & 5 \\
-                  & \texttt{max\_features} & 0.33 \\
-                  & \texttt{n\_estimators} & 200 \\
-    \midrule
-    LightGBM      & \tbd & \tbd \\
-                  & \tbd & \tbd \\
+    Number of trees                & 50, 100, 200, 400        & 200 \\
+    Share of features per split    & 0.2, 0.33, 0.5, 0.75, 1.0 & 0.33 \\
+    Minimum hours per leaf         & 1, 3, 5, 10, 20, 50      & 5 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+The validation MAE of all configurations tried lies between 230 and 239 MWh, so Random Forest is not very sensitive to these hyperparameters (\cref{fig:tuning_rf}).
+The error is highest with at least 50 hours per leaf, because the trees then become too simple.
+The share of features has the clearest benefit: using a third of the features instead of all of them lowers the validation MAE from 234.9 to 230.4 MWh.
+The final configuration reaches a validation MAE of 229.8 MWh.
+
+\fig{tuning_rf.png}{Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE.}{fig:tuning_rf}{0.95}
+
+\subsection{LightGBM}
+\label{sec:tuning_lgbm}
+
+The hyperparameters of LightGBM depend on one another; for example, a lower learning rate requires more trees.
+Changing one at a time would miss good combinations, so we use a random search instead: 30 random combinations from the search space in \cref{tab:lgbm_space}, of which we select the one with the lowest validation MAE.
+All other hyperparameters keep their default values, and the loss function is the absolute error (L1), which matches our main metric, MAE.
+
+\begin{table}[H]
+  \centering
+  \caption{Search space of LightGBM and the selected configuration.}
+  \label{tab:lgbm_space}
+  \begin{tabular}{l l l}
+    \toprule
+    \textbf{Hyperparameter} & \textbf{Values searched} & \textbf{Selected} \\
+    \midrule
+    Number of trees                & 500, 1\,000, 2\,000, 4\,000, 8\,000 & 1\,000 \\
+    Learning rate                  & 0.01, 0.03, 0.05, 0.1           & 0.03 \\
+    Maximum leaves per tree        & 15, 31, 63, 127, 255            & 15 \\
+    Minimum hours per leaf         & 10, 20, 50, 100, 200            & 20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The validation MAE of the trials ranges from 228 to 244 MWh (\cref{fig:tuning_lgbm}).
+The selected configuration reaches a validation MAE of 228.0 MWh.
+
+\fig{tuning_lgbm.png}{Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.}{fig:tuning_lgbm}{0.95}
+
+Its validation MAE falls below the same-hour-yesterday baseline after about 60 trees and levels off after about 300, without rising again (\cref{fig:lgbm_curve}).
+
+\fig{lgbm_learning_curve.png}{Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.}{fig:lgbm_curve}{0.8}
 
 \section{Evaluation Metrics}
 \label{sec:metrics}
 
 All metrics are computed on the $n$ non-imputed hours of the evaluated period:
 \begin{align}
-  \mathrm{MAE}  &= \frac{1}{n}\sum_{t}|\hat{y}_t - y_t|, &
+  \mathrm{MAE}  &= \frac{1}{n}\sum_{t}|\hat{y}_t - y_t|, \\
   \mathrm{RMSE} &= \sqrt{\frac{1}{n}\sum_{t}(\hat{y}_t - y_t)^2}, \\
-  \mathrm{MAPE} &= \frac{100\%}{n}\sum_{t}\left|\frac{\hat{y}_t - y_t}{y_t}\right|, &
+  \mathrm{MAPE} &= \frac{100\%}{n}\sum_{t}\left|\frac{\hat{y}_t - y_t}{y_t}\right|, \\
   \mathrm{ME}   &= \frac{1}{n}\sum_{t}(\hat{y}_t - y_t).
 \end{align}
 MAE is our main metric, as it is in MWh and easy to interpret.
 RMSE penalizes large errors more, such as misses on heatwave peaks.
 MAPE expresses the error relative to demand.
 The mean error (ME) shows systematic over-prediction (positive) or under-prediction (negative).
-We also report the \emph{improvement score} relative to the same-hour-last-week baseline,
+We also report the \emph{improvement score} relative to the \emph{same hour yesterday} baseline,
 \begin{equation}
-  \mathrm{Skill} = 1 - \frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{last week}}},
+  \mathrm{Improvement} = 1 - \frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{yesterday}}},
 \end{equation}
-which is 0 for the baseline and positive for better models, and the \emph{daily peak MAE}, the MAE on each complete local day's highest-demand hour, since peaks matter most for grid operators. Days with missing scored hours are excluded from this metric.
+which is 0 for the baseline and positive for more accurate models.
+Finally, we report the \emph{daily peak MAE}, the MAE on each complete local day's highest-demand hour, since peaks matter most for grid operators. Days with missing scored hours are excluded from this metric.

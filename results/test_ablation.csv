@@ -1,0 +1,4 @@
+,Feature groups,# features,MAE,RMSE,MAPE (%),Peak MAE,ΔMAE
+A,Calendar,12,427.52,621.65,6.93,504.29,
+B,Calendar + past demand,24,287.08,424.61,4.66,337.97,-140.44
+C,Calendar + past demand + weather,38,273.62,407.34,4.44,325.43,-13.46
