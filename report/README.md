@@ -11,7 +11,7 @@
 | `sections/04_modeling.tex` | 4. Modeling | | Drafted: add tuning plots, fill selected hyperparameters |
 | `sections/05_results.tex` | 5. Results and Discussion | | To fill after experiments (limitations drafted) |
 | `sections/06_conclusion.tex` | 6. Conclusion and Future Work | | Write last (future work drafted) |
-| `sections/appendix_*.tex` | Appendices | | Feature list done; fill team table |
+| `sections/appendix_*.tex` | Appendices | | Fill team table |
 
 Gray `[TODO: ...]` text in the PDF marks what is still missing. A gray `–` in a table is a number still to fill.
 

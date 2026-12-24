@@ -79,29 +79,21 @@ Two consecutive hours with the same value may happen occasionally by chance.Howe
 \fig{stuck_values.png}{Hourly demand on 6 May 2025, with two three-hour streaks of identical values, compared with the days before and after.}{fig:stuck}{0.72}
 
 \paragraph{Gap filling.}
-After these corrections, 114 hours of demand were missing.
-Because the historical demand features (\cref{sec:feat_demand}) are built from past demand, each hour of demand plays two roles in the dataset: it is the target of its own row, and it is an input to the rows of later hours.
+After these corrections, 114 hours of demand were missing (\cref{tab:cleaning_log}).
+Because the historical demand features (\cref{sec:feat_demand}) are built from past demand, each hour plays two roles in the dataset: it is the target of its own row, and it is an input to the rows of later hours.
 We therefore handled the missing hours separately in each role.
 
-As target features, the missing hours have no real measurement for the models to learn from or to be compared with, so they were marked and left out of training and evaluation.
-We still filled them so that the demand series is complete for plotting and for computing summaries such as daily averages. This was filled using linear interpolation for gaps of up to three hours and using the demand at the same hour one week earlier for longer gaps. 
+As targets, the missing hours have no real measurement to learn from or to compare with, so they were marked and left out of training and evaluation.
+We filled them only for plotting and daily summaries, using linear interpolation for gaps of up to three hours and the demand one week earlier for longer gaps.
 
-As input features, however, the missing hours still need a value, because the forecasts for later hours depend on them. In this role, each missing hour was filled with the last value observed before the gap.
-Linear interpolation could not be used here, because it relies on the value after the gap, which would not yet be known when the forecast is made and would therefore leak future information into the model.
-The drawback is that, after a long gap, some inputs stay constant instead of following the usual daily curve.
-For instance, demand was missing for the whole of 12th May 2026, so the ``same hour yesterday'' input for every hour of 13th May equals the last value observed before the gap, while the other inputs, such as the demand one week earlier, are unaffected.
-As this concerns only a few days, we accept the possible loss of accuracy in exchange for inputs that never use future information.
+As inputs, the missing hours still need a value, because the forecasts for later hours depend on them.
+Here, each missing hour was filled with the last value observed before the gap.
+Linear interpolation could not be used, because it relies on the value after the gap, which would not yet be known when the forecast is made and would therefore leak future information into the model.
+The drawback is that, after a long gap, some inputs stay constant instead of following the daily curve, but this concerns only a few days.
 
-This distinction also clarifies the effect of the earlier corrections.
-Removing the zero-demand hour changes both roles: the hour is excluded as a target, and the following inputs receive a realistic value instead of 0\,MWh.
-Removing the stuck values, in contrast, changes only the target role, since filling them with the last observed value gives back the same repeated value. Therefore, its purpose is to ensure that the models are neither trained nor evaluated on values that were not actually measured.
-
-Furthermore, as a check to ensure that the timestamps were aligned correctly, we looked at the average daily demand curve in each year.
-As \cref{fig:daily_shape} shows, every year has the same shape, with the lowest demand at 5 AM and the highest at 6 PM\ (New York time), which matches the daily routine of the city.
-
-\fig{daily_shape_by_year.png}{Average demand for each hour of the day, by year. In every year, demand is lowest at 5 AM and highest at 6 PM.}{fig:daily_shape}{0.85}
-
-Finally, \cref{tab:cleaning_log} summarizes the problems found during cleaning, and \cref{tab:missing_handling} shows how the resulting missing hours were handled in each role.
+\paragraph{Timestamp check.}
+Finally, we checked that the timestamps were aligned correctly by comparing the average daily demand curve of each year.
+Every year has the same shape, with the lowest demand at 5 AM and the highest at 6 PM (New York time), which matches the daily routine of the city.
 
 \begin{table}[H]
   \centering
@@ -122,28 +114,11 @@ Finally, \cref{tab:cleaning_log} summarizes the problems found during cleaning, 
   \end{tabular}
 \end{table}
 
-\begin{table}[H]
-  \centering
-  \caption{Handling of the 114 missing demand hours in each role.}
-  \label{tab:missing_handling}
-  \begin{tabularx}{\textwidth}{l X r}
-    \toprule
-    \textbf{Role} & \textbf{Handle} & \textbf{Hours} \\
-    \midrule
-    Target & Excluded from training and evaluation & 114 \\
-           & Filled for plotting only: linear interpolation (gaps up to 3\,h) & 12 \\
-           & Filled for plotting only: same hour one week earlier (longer gaps) & 102 \\
-    \midrule
-    Input  & Filled with the last observed value & 114 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
 \section{Feature Engineering}
 \label{sec:features}
 
 With a clean hourly table in place, the next step is to build the inputs that the models learn from.
-We created 38 features in three groups, describing past demand, the calendar and the weather (\cref{tab:feature_groups}). The full list is given in \cref{app:features}.
+We created 38 features in three groups, describing past demand, the calendar and the weather (\cref{tab:feature_groups}).
 Before describing each group, we explain the one rule that all of them follow.
 
 \subsection{Feature Availability Constraint}
@@ -170,11 +145,7 @@ We therefore also include the demand one and two hours before it (25 and 26 hour
 \paragraph{Recent level and variability.}
 Rolling statistics describe how demand has behaved in the period just before the forecast is made.
 For the 24 hours preceding the forecast, we compute the mean, maximum, minimum and standard deviation of demand, which describe its recent level, range and variability.
-The weekly window, by contrast, contributes only its mean, which serves as a smoother baseline.
-The other three statistics are omitted at this window because they would add little new information.
-Within any given week, the highest hourly demand usually occurs on a weekday afternoon, and the lowest usually occurs at night or on a weekend.
-The weekly maximum, minimum and standard deviation therefore mainly reflect the regular weekly cycle rather than recent changes in demand.
-This cycle is already described by the 24-hour statistics and the calendar features.
+For the weekly window, we use only the mean, because the other three statistics would mainly reflect the regular weekly cycle, which the other features already describe.
 
 When a past hour is missing, all of these features fall back on the last value observed before it (\cref{sec:cleaning}).
 Because this fill only looks backward, the features still rely only on information that would have been available at forecast time.
@@ -228,7 +199,7 @@ We therefore include the mean CDH and the mean HDH over the 24 hours before the 
 
 \begin{table}[H]
   \centering
-  \caption{Feature groups (full list in \cref{app:features}).}
+  \caption{The 38 features by group.}
   \label{tab:feature_groups}
   \small
   \begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X c}
