@@ -32,6 +32,5 @@ Or upload a zip of `report/` to [Overleaf](https://www.overleaf.com) (New Projec
 
 Notes:
 - Missing figures in `report/figures/` show as gray placeholders; see `report/figures/README.md` for expected names.
-- Before submitting, hide the checklist page: in `main.tex`, comment out `\showplantrue` and uncomment `\showplanfalse`.
 - Ask before adding new LaTeX packages to `main.tex`.
 - `Encoding scheme T5 unknown` → install `texlive-lang-other`. `??` or `[?]` in the PDF → run `latexmk` again.

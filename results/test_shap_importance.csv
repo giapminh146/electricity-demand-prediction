@@ -1,0 +1,39 @@
+Feature,Rank,Group,Mean |SHAP| (MWh)
+demand_lag_24h,1,Past demand,582.1
+demand_lag_168h,2,Past demand,113.8
+demand_lag_336h,3,Past demand,96.5
+apparent_temperature,4,Weather,80.7
+day_of_week_cos,5,Calendar,59.1
+day_of_week_sin,6,Calendar,58.4
+month,7,Calendar,50.8
+hour,8,Calendar,39.6
+HDH_roll_mean_24h,9,Weather,35.6
+dew_point_2m,10,Weather,35.0
+is_weekend,11,Calendar,35.0
+day_of_year_cos,12,Calendar,23.8
+day_of_week,13,Calendar,23.3
+demand_roll_mean_168h,14,Past demand,19.7
+day_of_year_sin,15,Calendar,18.6
+demand_lag_72h,16,Past demand,18.3
+demand_roll_min_24h,17,Past demand,15.6
+demand_roll_max_24h,18,Past demand,12.8
+is_holiday,19,Calendar,12.8
+shortwave_radiation,20,Weather,10.8
+CDH,21,Weather,10.4
+CDH_roll_mean_24h,22,Weather,10.2
+precipitation,23,Weather,9.9
+day_of_year,24,Calendar,9.9
+demand_lag_25h,25,Past demand,9.0
+temperature_2m,26,Weather,8.4
+demand_roll_mean_24h,27,Past demand,7.3
+cloud_cover,28,Weather,6.6
+hour_cos,29,Calendar,6.0
+wind_speed_10m,30,Weather,5.9
+demand_roll_std_24h,31,Past demand,5.0
+hour_sin,32,Calendar,4.6
+relative_humidity_2m,33,Weather,3.2
+demand_lag_26h,34,Past demand,2.4
+temp_lag_2h,35,Weather,2.1
+HDH,36,Weather,1.8
+temp_lag_1h,37,Weather,1.1
+demand_lag_48h,38,Past demand,0.9

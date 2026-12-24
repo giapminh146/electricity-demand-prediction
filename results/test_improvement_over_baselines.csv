@@ -1,0 +1,5 @@
+,vs Same hour yesterday,vs Same hour last week
+Linear regression,16.97,42.54
+Ridge,16.97,42.54
+Random Forest,27.52,49.84
+LightGBM,25.75,48.61

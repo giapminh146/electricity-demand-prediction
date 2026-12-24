@@ -1,18 +1,40 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {2.1}{\ignorespaces Overview of the data pipeline, from API crawling to the model-ready dataset.\relax }}{4}{figure.caption.5}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces Daily mean demand over the whole period, coloured by split.\relax }}{7}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Hourly demand on 6 May 2025, with two three-hour streaks of identical values, compared with the days before and after.\relax }}{5}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Average demand for each hour of the day, by year. In every year, demand is lowest at 5 AM and highest at 6 PM.\relax }}{6}{figure.caption.11}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Daily mean demand over the whole period, coloured by split. Dashed lines mark the boundaries between the splits.\relax }}{10}{figure.caption.19}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Daily mean demand over the training period.\relax }}{9}{figure.caption.11}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Daily and weekly demand patterns.\relax }}{10}{figure.caption.12}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Temperature versus demand in the training set.\relax }}{10}{figure.caption.13}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces Correlation of each feature with demand (training set).\relax }}{11}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Daily mean demand over the training period, with its 30-day moving average. The shaded window is the spring 2020 COVID-19 lockdown.\relax }}{13}{figure.caption.22}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Monthly mean demand in 2020 as a share of the same month in 2019 (training set; January 2019 covers 14--31 January only).\relax }}{14}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Daily and weekly demand patterns (New York time).\relax }}{15}{figure.caption.24}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Difference in daily mean demand on holidays and on neighbouring days, in \%. Christmas Eve, December 26 and the day after Thanksgiving are not federal holidays and are not flagged in the dataset.\relax }}{15}{figure.caption.25}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Autocorrelation of hourly demand for lags up to two weeks.\relax }}{16}{figure.caption.26}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Temperature versus demand in the training set: 10\,000 random hours, the median demand per 1\,$^\circ $C bin and the band between the 10th and 90th percentiles.\relax }}{17}{figure.caption.27}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Left: median demand by temperature in each season. Right: slope of summer demand against the cooling need, by hour of the day.\relax }}{17}{figure.caption.28}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Daily demand and daily mean temperature on hot weekdays. The lines are a linear fit with a separate level for the third and later hot days.\relax }}{18}{figure.caption.29}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Correlation of other weather variables with demand: raw, after removing temperature and hour of the day, and in summer weekday afternoons only.\relax }}{19}{figure.caption.30}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Left: correlation of demand with the temperature $k$ hours earlier. Right: correlation with the mean temperature of the last $w$ hours. The daily cycle is removed in the adjusted curves.\relax }}{19}{figure.caption.31}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Correlation of each feature with demand (training set). Bars: Pearson; diamonds: Spearman.\relax }}{21}{figure.caption.32}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces Correlation with demand of the weather features (hour $t-24$) and of the observed weather of the target hour $t$.\relax }}{22}{figure.caption.33}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Correlation with the change since yesterday, $y_t - y_{t-24}$. Green bars are differences between the weather of hour $t$ and of hour $t-24$; they are not among the 38 features.\relax }}{23}{figure.caption.34}%
+\contentsline {figure}{\numberline {3.14}{\ignorespaces Correlation between the 38 features, grouped as demand, calendar and weather features.\relax }}{24}{figure.caption.35}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Validation MAE for different hyperparameter values. One line per hyperparameter; the selected value is marked.\relax }}{13}{figure.caption.20}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Validation MAE of Ridge for different values of the penalty strength $\alpha $. The selected value is marked.\relax }}{27}{figure.caption.41}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Training and validation MAE of Random Forest for different values of the minimum hours per leaf (left), the share of features per split (middle) and the number of trees (right). The star marks the lowest validation MAE.\relax }}{28}{figure.caption.43}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Validation MAE of the 30 hyperparameter combinations of LightGBM. The star marks the selected trial.\relax }}{29}{figure.caption.45}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Training and validation MAE of the selected LightGBM configuration as trees are added. The dashed line is the validation MAE of the same-hour-yesterday baseline.\relax }}{30}{figure.caption.46}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {5.1}{\ignorespaces Predicted vs.\ actual demand for a normal week, a heatwave week and a holiday week (test set).\relax }}{16}{figure.caption.24}%
-\contentsline {figure}{\numberline {5.2}{\ignorespaces Test MAE by hour of day.\relax }}{17}{figure.caption.27}%
-\contentsline {figure}{\numberline {5.3}{\ignorespaces SHAP summary plot of the best model on the test set (Experiment E5).\relax }}{17}{figure.caption.29}%
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Actual demand, LightGBM and the \emph {same hour yesterday} baseline in a typical test week (8--14 September 2025).\relax }}{34}{figure.caption.55}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Test MAE by hour of day (New York local time). The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }}{34}{figure.caption.56}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Test MAE (MWh) by day of the week, with US federal holidays as a separate group. The lowest value in each column is shown in bold.\relax }}{35}{figure.caption.57}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Actual demand, LightGBM and the \emph {same hour yesterday} baseline in the week of Thanksgiving (24--30 November 2025).\relax }}{36}{figure.caption.58}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Test MAE (MWh) for each month of the test period. The lowest value in each month is shown in bold.\relax }}{37}{figure.caption.60}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Test MAE against the absolute change in observed cooling degree-hours between the target hour and the same hour on the previous day, in 1\,$^\circ $C bins. The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.\relax }}{38}{figure.caption.62}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Predicted against actual demand of LightGBM for every test hour. Darker cells contain more hours, and points on the dashed diagonal are perfect forecasts.\relax }}{39}{figure.caption.63}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Actual demand, LightGBM and the \emph {same hour yesterday} baseline in the week of the hottest day of the test period (23--29 June 2025).\relax }}{40}{figure.caption.64}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Mean error of LightGBM over the test period, as a 30-day rolling mean. Negative values mean that the model under-predicts demand.\relax }}{40}{figure.caption.65}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces The 20 most important features of LightGBM by mean absolute SHAP value on 3\,000 random test hours, coloured by feature group.\relax }}{42}{figure.caption.67}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

@@ -1,145 +1,254 @@
 % =====================================================================
 % Chapter 2 - Data Acquisition and Preprocessing
 % Owner: <name>
-% Already written: sources, cleaning rules and numbers (from
-% data/processed/cleaning_log.json), feature design, split, dataset stats.
-% Owner: add the pipeline figure, check the numbers against the final
-% notebook run, and replace the TODO notes.
+% Source: 01_data_collection_and_cleaning.ipynb and
+% data/processed/cleaning_log.json. Still missing: the pipeline figure
+% and the split timeline figure.
 % =====================================================================
 \chapter{Data Acquisition and Preprocessing}
 \label{ch:data}
 
+Before any model can be trained, the raw data has to be collected, checked and turned into a form that a model can learn from.
+This chapter describes these steps in order: where the data comes from, how we found and fixed problems in it, how we built the model inputs, and how we divided the data for training and evaluation.
+
 \section{Data Sources and Collection}
 \label{sec:sources}
 
-We collect two kinds of hourly data for the period 2019-01-01 to 2026-11-28 (\cref{tab:sources}).
-Electricity demand comes from the EIA Open Data API v2~\citep{eia_api}, which publishes the hourly demand of each sub-region of the New York grid operator (NYISO); we use Zone J, which corresponds to New York City.
-Weather comes from the Open-Meteo Historical Weather API~\citep{openmeteo}.
-Because a single weather station cannot represent the whole city, we download weather at four locations (Central Park, JFK Airport, LaGuardia Airport and Staten Island) and average them into one city-wide value per variable and hour.
+In this project, we relied on two kinds of hourly data: the electricity demand and weather data for New York City (NYC). Both datasets were collected from 1st January 2019 to 28th November 2026 (\cref{tab:sources}).
+The demand data comes from the EIA Open Data API~\citep{eia_api}, which publishes the hourly demand of each sub-region of the New York grid operator (NYISO). We use Zone J, which covers NYC. The weather data, on the other hand, comes from the Open-Meteo Historical Weather API~\citep{openmeteo}. Since weather can change across the city, a single location would not represent it well; therefore, we used the weather data at four locations across NYC, including Central Park, JFK Airport, LaGuardia Airport and Staten Island.
+A first comparison showed that their temperatures are similar, with mean values between 12.7 and 13.2\,$^\circ$C. We therefore averaged the four locations' weather into one city-wide value for each variable and hour.
 
 \begin{table}[H]
   \centering
-  \caption{Data sources.}
+  \caption{Data sources used in the project.}
   \label{tab:sources}
-  \begin{tabularx}{\textwidth}{l X l l}
+  \begin{tabularx}{\textwidth}{l X l}
     \toprule
-    \textbf{Source} & \textbf{Variables collected} & \textbf{Resolution} & \textbf{Access} \\
+    \textbf{Source} & \textbf{Variables collected} & \textbf{Resolution} \\
     \midrule
-    EIA API v2~\citep{eia_api} & Demand of NYISO Zone J (MWh) & Hourly & Free API key \\
-    Open-Meteo~\citep{openmeteo} & Temperature, apparent temperature, relative humidity, dew point, precipitation, cloud cover, wind speed, shortwave radiation at 4 NYC locations & Hourly & No key \\
+    EIA API v2~\citep{eia_api} & Demand of NYISO Zone J (MWh) & Hourly \\
+    Open-Meteo~\citep{openmeteo} & Temperature, apparent temperature, relative humidity, dew point, precipitation, cloud cover, wind speed, shortwave radiation at 4 NYC locations & Hourly\\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-The EIA API returns at most 5\,000 rows per request, so demand is downloaded month by month, paging through the results when needed.
-Weather is downloaded per location and per year.
-All timestamps are requested in UTC.
-Every API response is saved unchanged as a JSON file, so the cleaning and processing steps can always be re-run from the original data.
-\todo{Owner: add any detail about retries, request limits or download time.}
+In total, we collected 69\,229 hours of demand data and about eight years of hourly weather for each of the four locations. Both sources were downloaded in UTC time. \Cref{fig:pipeline} summarizes the full process, from data collection to the final dataset.
 
-\fig{pipeline.png}{Overview of the data pipeline, from API crawling to the model-ready dataset.}{fig:pipeline}{0.9}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw=black, rounded corners=2pt, fill=black!0, align=center,
+                  text width=3.1cm, minimum height=1.15cm, font=\small},
+      >=stealth, thick, black]
+    \node[box] (eia)   at (0, 0.75) {EIA Demand Data API};
+    \node[box] (om)    at (0,-0.75) {Open-Meteo Weather API};
+    \node[box] (raw)   at (4.1, 0)  {Raw Data Saving (JSON files)};
+    \node[box] (merge) at (8.2, 0)  {Pandas Tables};
+    \node[box] (clean) at (12.3, 0) {Data Inspection \& Cleaning};
+    \node[box] (feat)  at (12.3,-2.9) {Features Engineering};
+    \node[box] (out)   at (8.2,-2.9)  {Train/Validation/\\Test Sets Split};
+    \draw[->] (eia.east)   -- (raw.west);
+    \draw[->] (om.east)    -- (raw.west);
+    \draw[->] (raw)   -- (merge);
+    \draw[->] (merge) -- (clean);
+    \draw[->] (clean) -- (feat);
+    \draw[->] (feat)  -- (out);
+  \end{tikzpicture}
+  \caption{Overview of the data pipeline, from API crawling to the model-ready dataset.}
+  \label{fig:pipeline}
+\end{figure}
 
 \section{Data Cleaning}
 \label{sec:cleaning}
 
-The raw files are parsed into one hourly table indexed by UTC time, which avoids the missing and repeated hours of daylight-saving changes.
-Duplicate hours are removed and every hour of the period is laid out explicitly, so that missing hours become visible.
-We then checked the data for quality problems and fixed each one as follows.
+After collecting raw data, we combined the demand and weather data into a single table with one row per hour, covering 69\,336 hours in total.
+After that, we start to inspect both data. The weather data is complete, however, the demand data was missing for 107 hours. In addition, we checked for any measurement problem and handle them as described below.
 
-\begin{itemize}
-  \item \textbf{Invalid values.} Zero or negative demand is impossible and is set to missing. Weather values outside physical limits (for example humidity above 100\%) are set to missing and filled from the most recent earlier valid observation.
-  \item \textbf{One-hour spikes.} An hour that is above (or below) both neighbouring hours by more than 1\,000\,MWh is set to missing.
-  \item \textbf{Stuck values.} When demand repeats exactly the same value for 3 or more consecutive hours, far more often than expected by chance, the repeated hours are set to missing.
-  \item \textbf{Gap filling.} Gaps of 1--3 hours are filled by linear interpolation; gaps of 4--72 hours are filled with the same hour one week earlier, which keeps the daily and weekly shape; longer gaps are left missing and dropped.
-  \item \textbf{Imputation flag.} Every filled hour is marked in the column \texttt{demand\_is\_imputed}, so that filled hours can be excluded when scoring models.
-\end{itemize}
+\paragraph{Invalid values.}
+We first looked for values that are physically impossible. A city always consumes some electricity, so any zero demand cannot be correct. After inspecting, we found one such hour in April 2019, and treated it as missing data. Whereas, all remaining weather values were within realistic ranges.
 
-We also verified that the daily demand curve has its minimum and maximum at plausible local hours every year.
-This check required no fix.
-\Cref{tab:cleaning_log} summarizes the changes.
+\paragraph{One-hour spikes.}
+The real changes in demand, such as due to a heatwave or start of the day, often build up over several hours. Therefor, a recording error often appears as a single hour jumps far away from its neighbouring hours and then returns normal the following hour. In this case, we looked for such isolated jumps of more than 1\,000\,MWh, which is far larger than normal hour-to-hour changes.
+The only case we found was the zero-demand hour mentioned above, so no further changes were needed.
+
+\paragraph{Stuck values.}
+A faulty meter can keep reporting the same value for several hours.
+Two consecutive hours with the same value may happen occasionally by chance.However, three identical hours in a row, should almost never occur, yet we found three such cases.
+\Cref{fig:stuck} shows one of them: on 6 May 2025, demand stays flat for three hours at night and again in the morning before jumping back to a normal level, while the days before and after change smoothly. For each case, we kept the first hour and flagged the next two hours with repeated hours as missing.
+
+\fig{stuck_values.png}{Hourly demand on 6 May 2025, with two three-hour streaks of identical values, compared with the days before and after.}{fig:stuck}{0.72}
+
+\paragraph{Gap filling.}
+After these corrections, 114 hours of demand were missing.
+Because the historical demand features (\cref{sec:feat_demand}) are built from past demand, each hour of demand plays two roles in the dataset: it is the target of its own row, and it is an input to the rows of later hours.
+We therefore handled the missing hours separately in each role.
+
+As target features, the missing hours have no real measurement for the models to learn from or to be compared with, so they were marked and left out of training and evaluation.
+We still filled them so that the demand series is complete for plotting and for computing summaries such as daily averages. This was filled using linear interpolation for gaps of up to three hours and using the demand at the same hour one week earlier for longer gaps. 
+
+As input features, however, the missing hours still need a value, because the forecasts for later hours depend on them. In this role, each missing hour was filled with the last value observed before the gap.
+Linear interpolation could not be used here, because it relies on the value after the gap, which would not yet be known when the forecast is made and would therefore leak future information into the model.
+The drawback is that, after a long gap, some inputs stay constant instead of following the usual daily curve.
+For instance, demand was missing for the whole of 12th May 2026, so the ``same hour yesterday'' input for every hour of 13th May equals the last value observed before the gap, while the other inputs, such as the demand one week earlier, are unaffected.
+As this concerns only a few days, we accept the possible loss of accuracy in exchange for inputs that never use future information.
+
+This distinction also clarifies the effect of the earlier corrections.
+Removing the zero-demand hour changes both roles: the hour is excluded as a target, and the following inputs receive a realistic value instead of 0\,MWh.
+Removing the stuck values, in contrast, changes only the target role, since filling them with the last observed value gives back the same repeated value. Therefore, its purpose is to ensure that the models are neither trained nor evaluated on values that were not actually measured.
+
+Furthermore, as a check to ensure that the timestamps were aligned correctly, we looked at the average daily demand curve in each year.
+As \cref{fig:daily_shape} shows, every year has the same shape, with the lowest demand at 5 AM and the highest at 6 PM\ (New York time), which matches the daily routine of the city.
+
+\fig{daily_shape_by_year.png}{Average demand for each hour of the day, by year. In every year, demand is lowest at 5 AM and highest at 6 PM.}{fig:daily_shape}{0.85}
+
+Finally, \cref{tab:cleaning_log} summarizes the problems found during cleaning, and \cref{tab:missing_handling} shows how the resulting missing hours were handled in each role.
 
 \begin{table}[H]
   \centering
-  \caption{Cleaning log: number of hours affected by each rule.}
+  \caption{Data problems found during data cleaning.}
   \label{tab:cleaning_log}
   \begin{tabular}{l r}
     \toprule
-    \textbf{Step} & \textbf{Hours} \\
+    \textbf{Problem} & \textbf{Hours} \\
     \midrule
-    Hours in merged table                       & 69\,336 \\
-    Missing demand before cleaning              & 107 \\
-    Zero or negative demand set to missing      & 1 \\
-    One-hour spikes set to missing              & 0 \\
-    Stuck values set to missing                 & 6 \\
-    Weather values outside physical limits      & 0 \\
+    Missing demand in the raw data      & 107 \\
+    Zero demand                          & 1 \\
+    One-hour spikes                      & 0 \\
+    Stuck values                         & 6 \\
+    Impossible weather values            & 0 \\
     \midrule
-    Filled by linear interpolation (1--3\,h)    & 12 \\
-    Filled with same hour one week earlier (4--72\,h) & 102 \\
-    Dropped (gaps longer than 72\,h)            & 0 \\
+    \textbf{Total demand hours}  & \textbf{114} \\
     \bottomrule
   \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Handling of the 114 missing demand hours in each role.}
+  \label{tab:missing_handling}
+  \begin{tabularx}{\textwidth}{l X r}
+    \toprule
+    \textbf{Role} & \textbf{Handle} & \textbf{Hours} \\
+    \midrule
+    Target & Excluded from training and evaluation & 114 \\
+           & Filled for plotting only: linear interpolation (gaps up to 3\,h) & 12 \\
+           & Filled for plotting only: same hour one week earlier (longer gaps) & 102 \\
+    \midrule
+    Input  & Filled with the last observed value & 114 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 \section{Feature Engineering}
 \label{sec:features}
 
-From the cleaned table we build 38 input features in three groups (\cref{tab:feature_groups}).
-All trained models use the same 38 features; the full list is given in \cref{app:features}.
+With a clean hourly table in place, the next step is to build the inputs that the models learn from.
+We created 38 features in three groups, describing past demand, the calendar and the weather (\cref{tab:feature_groups}). The full list is given in \cref{app:features}.
+Before describing each group, we explain the one rule that all of them follow.
 
 \subsection{Feature Availability Constraint}
 \label{sec:availability}
 
-Since the forecast for hour $t$ is made 24 hours in advance, every feature must be known at time $t-24$\,h.
-Demand features therefore only use demand at $t-24$\,h or earlier, and rolling windows end at $t-24$\,h.
-Calendar features are known in advance by definition.
-Weather features use observations no later than hour $t-24$, the forecast issue time. No weather observation after the issue time is used.
+Since each forecast is made 24 hours in advance, a feature may only use information that would already be known at that time.
+For example, when predicting demand at 6 PM tomorrow, we can use demand and weather up to 6 PM today, but nothing after that.
+
 
 \subsection{Historical Demand Features}
 \label{sec:feat_demand}
 
-Electricity demand repeats on daily and weekly cycles, so past values are strong predictors.
-We use the causally filled demand 24, 25, 26, 48, 72, 168 and 336 hours before $t$ (the same hour 1, 2 and 3 days ago and 1 and 2 weeks ago; the 25 and 26\,h lags show whether demand was rising or falling into that hour yesterday). When a past value is missing, feature construction carries forward the latest earlier valid observation; target gap filling remains separate.
-We also add the mean, maximum, minimum and standard deviation of demand over the 24 hours ending at $t-24$\,h, and the mean over the 168 hours ending at $t-24$\,h, which describe the recent level and variability of demand (12 features).
+Demand follows strong daily and weekly cycles, so its own past values are among the most useful features.
+We describe past demand with three groups of features, each capturing a different pattern.
+
+\paragraph{Daily and weekly cycles.}
+Lag features give the demand at the same hour on earlier days: one, two and three days before (24, 48 and 72 hours ago) and one, two weeks before (168 and 336 hours ago).
+The daily lags show the usual level of demand at that hour, whereas, the weekly lags compare it with the same weekday.
+
+\paragraph{Short-term trend.}
+The one-day lag gives only a single value, so it cannot show which way demand was moving.
+We therefore also include the demand one and two hours before it (25 and 26 hours before the target).
+
+\paragraph{Recent level and variability.}
+Rolling statistics describe how demand has behaved in the period just before the forecast is made.
+For the 24 hours preceding the forecast, we compute the mean, maximum, minimum and standard deviation of demand, which describe its recent level, range and variability.
+The weekly window, by contrast, contributes only its mean, which serves as a smoother baseline.
+The other three statistics are omitted at this window because they would add little new information.
+Within any given week, the highest hourly demand usually occurs on a weekday afternoon, and the lowest usually occurs at night or on a weekend.
+The weekly maximum, minimum and standard deviation therefore mainly reflect the regular weekly cycle rather than recent changes in demand.
+This cycle is already described by the 24-hour statistics and the calendar features.
+
+When a past hour is missing, all of these features fall back on the last value observed before it (\cref{sec:cleaning}).
+Because this fill only looks backward, the features still rely only on information that would have been available at forecast time.
 
 \subsection{Calendar Features}
 \label{sec:feat_calendar}
 
-Calendar features capture human routines and are computed in New York local time: hour of day, day of week, month, day of year, a weekend flag and a flag for the 11 US federal holidays.
-Cyclical variables are also encoded with sine and cosine,
+Calendar features describe the human routines behind demand, so they are based on New York local time.
+Both data sources record time in UTC (\cref{sec:sources}), so we first convert every timestamp to New York local time.
+Without this conversion, the boundary between two days would be shifted by four to five hours, and late-evening hours in New York would be assigned to the following day.
+
+From each local timestamp, we then derive four basic calendar values: the hour of the day (0-23), the day of the week (0 for Monday to 6 for Sunday), the month (1-12) and the day of the year (1-366).
+We also add two binary indicators, where the weekend indicator equals 1 for every hour of a Saturday or Sunday and 0 otherwise.
+Moreover, the holiday indicator equals 1 for every hour of a US federal holiday, such as New Year's Day, Independence Day, Thanksgiving and Christmas.
+Unlike the day of the week, holiday dates are set by law rather than by the calendar alone, so we take them from the standard US federal holiday calendar.
+
+One issue with representing time as plain numbers is that it ignores its cyclical nature: hour 23 and hour 0 are only one hour apart, but as numbers they look very different.
+To fix this, we also convert the hour, day of the week and day of the year into sine and cosine values,
 \begin{equation}
   x_{\sin} = \sin\!\left(\frac{2\pi\, v}{P}\right), \qquad
   x_{\cos} = \cos\!\left(\frac{2\pi\, v}{P}\right),
   \label{eq:cyclic}
 \end{equation}
-with period $P = 24$ for the hour, $7$ for the day of week and $366$ for the day of year.
-This places each value on a circle, so that, for example, hour 23 lies next to hour 0 and 31 December next to 1 January (12 features).
+where $v$ is the original value and $P$ is the length of its cycle (24 hours, 7 days or 366 days).
+This places each value on a circle, so that the end of each cycle lies next to its beginning.
 
 \subsection{Weather Features}
 \label{sec:feat_weather}
 
-We use the eight city-wide weather variables observed at hour $t-24$, the latest weather information available when the forecast for $t$ is issued (\cref{tab:sources}).
-Because demand is lowest at mild temperatures and rises both in heat and in cold, we add cooling and heating degree-hours with a base of 18\,$^\circ$C,
+The weather group contains the eight city-wide weather variables listed in \cref{tab:sources}, taken from the latest observations available when the forecast is made.
+Temperature, however, does not affect demand linearly.
+Demand is lowest in mild weather and rises as the temperature moves away from this range in either direction.
+In hot weather, the increase comes from air-conditioning, while in cold weather it comes from heating.
+To capture this, we add two features that measure how far the temperature $T$ is above or below a comfortable level of 18\,$^\circ$C:
 \begin{equation}
-  \mathrm{CDH}_t = \max(T_t - 18, 0), \qquad
-  \mathrm{HDH}_t = \max(18 - T_t, 0),
+  \mathrm{CDH} = \max(T - 18, 0), \qquad
+  \mathrm{HDH} = \max(18 - T, 0),
   \label{eq:degree_hours}
 \end{equation}
-which let even a linear model represent this U-shaped effect.
-Finally, we add temperature at $t-25$ and $t-26$ and the 24-hour means of CDH and HDH ending at $t-24$. These features capture recent thermal conditions while remaining available at forecast issue time (14 features).
+known as cooling degree-hours (CDH) and heating degree-hours (HDH).
+Finally, similar to the historical demand features, we add features that describe how the weather has developed over the recent past.
+They capture two effects.
+
+The first is the short-term temperature trend.
+The latest observed temperature, taken 24 hours before the target, gives only a single value, so it cannot show which way the temperature was moving.
+We therefore also include the temperature one and two hours before it (25 and 26 hours before the target), which shows whether the weather was warming or cooling at that time.
+
+The second is the accumulated heat or cold.
+Buildings warm up and cool down slowly, so the demand for air-conditioning or heating depends not only on the current temperature but also on how hot or cold the preceding hours were.
+We therefore include the mean CDH and the mean HDH over the 24 hours before the forecast is made.
 
 \begin{table}[H]
   \centering
   \caption{Feature groups (full list in \cref{app:features}).}
   \label{tab:feature_groups}
-  \begin{tabularx}{\textwidth}{l c X}
+  \small
+  \begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X c}
     \toprule
-    \textbf{Group} & \textbf{Count} & \textbf{Features} \\
+    \textbf{Group} & \textbf{Subgroup} & \textbf{Features} & \textbf{Count} \\
     \midrule
-    Historical demand & 12 & Lags of 24, 25, 26, 48, 72, 168, 336\,h; 24\,h mean, max, min, std; 168\,h mean \\
-    Calendar          & 12 & Hour, day of week, month, day of year, weekend, holiday; sin/cos of hour, day of week, day of year \\
-    Weather           & 14 & 8 weather variables; CDH, HDH; temperature 1 and 2\,h earlier; 24\,h mean of CDH and HDH \\
+    Historical demand & Daily and weekly cycles & Demand at the same hour 24, 48, 72, 168 and 336 hours earlier & 5 \\
+                      & Short-term trend        & Demand 25 and 26 hours earlier & 2 \\
+                      & Rolling statistics      & Mean, maximum, minimum, standard deviation over the last 24 hours; mean over the last week & 5 \\
+    \cmidrule{1-4}
+    Calendar          & Basic values            & Hour of day, day of week, month, day of year & 4 \\
+                      & Indicators              & Weekend, US federal holiday & 2 \\
+                      & Cyclical encoding       & Sine and cosine of hour, day of week, day of year & 6 \\
+    \cmidrule{1-4}
+    Weather           & Observed weather        & The 8 weather variables in \cref{tab:sources} & 8 \\
+                      & Degree-hours            & CDH, HDH & 2 \\
+                      & Short-term trend        & Temperature 25 and 26 hours earlier & 2 \\
+                      & Accumulated heat/cold   & Mean CDH, mean HDH over the last 24 hours & 2 \\
     \midrule
-    \textbf{Total}    & \textbf{38} & \\
+    \textbf{Total}    & & & \textbf{38} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -147,54 +256,56 @@ Finally, we add temperature at $t-25$ and $t-26$ and the 24-hour means of CDH an
 \section{Data Splitting Strategy}
 \label{sec:split}
 
-We split the data by time, never randomly, so that models are always evaluated on a period after the one they learned from, as in real forecasting (\cref{tab:split}).
-Each split covers at least one full year, so all seasons are represented.
-The training period includes the COVID-19 lockdown of spring 2020, when demand dropped; we keep it, because it is real demand.
-
-To avoid data leakage:
-\begin{itemize}
-  \item no demand feature is closer than 24 hours to the target hour;
-  \item scalers and any other fitted preprocessing are fitted on the training data only;
-  \item hyperparameters and model choices are made on the validation set, never on the test set;
-  \item the test set is used once, for the final evaluation, and imputed target hours are excluded from test metrics.
-\end{itemize}
-Lag features at the start of the validation and test periods use demand from the previous period; this is allowed, because past demand is known at forecast time.
+To evaluate the models fairly, the data must be split in a way that reflects how they would be used in practice.
+In real forecasting, a model is always trained on the past and used to predict the future, so we split the data by time rather than randomly (\cref{tab:split}).
+The training set covers 2019 to 2023, the validation set covers 2024 and the test set covers January 2025 to November 2026.
+Each split therefore contains at least one full year, so all seasons are represented.
+The training period also includes the COVID-19 lockdown in spring 2020, when demand dropped sharply.
 
 \begin{table}[H]
   \centering
-  \caption{Chronological train / validation / test split (dates in New York local time).}
+  \caption{Train, validation and test periods.}
   \label{tab:split}
-  \begin{tabular}{l l r l}
+  \begin{tabular}{l l r}
     \toprule
-    \textbf{Split} & \textbf{Period} & \textbf{Rows} & \textbf{Used for} \\
+    \textbf{Split} & \textbf{Period} & \textbf{Hours} \\
     \midrule
-    Train      & 2019-01-15 -- 2023-12-31 & 43\,493 & Fitting models \\
-    Validation & 2024-01-01 -- 2024-12-31 & 8\,784  & Choosing models and hyperparameters \\
-    Test       & 2025-01-01 -- 2026-11-28 & 16\,723 & Final evaluation (used once) \\
+    Train      & Jan 2019 - Dec 2023 & 43\,493 \\
+    Validation & Jan 2024 - Dec 2024 & 8\,784  \\
+    Test       & Jan 2025 - Nov 2026 & 16\,723 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\fig{split_timeline.png}{Daily mean demand over the whole period, coloured by split.}{fig:split}{0.95}
+Each split plays a different role.
+The models learn their parameters from the training set.
+The validation set is then used to make all modelling choices, such as choosing best hyper-parameters for each model.
+The test set is kept aside until the very end and used only once, so that the final results show how well the models perform on data they have never seen.
+\Cref{fig:split} shows the three periods on the full demand series.
+The same yearly pattern repeats in every split, with high peaks in summer, smaller ones in winter and lower demand in spring and autumn.
+
+\fig{split_timeline.png}{Daily mean demand over the whole period, coloured by split. Dashed lines mark the boundaries between the splits.}{fig:split}{0.95}
 
 \section{Final Dataset Overview}
 \label{sec:dataset_overview}
 
-The final dataset contains 69\,000 hourly rows: the first two weeks are removed because the 336-hour lag is not yet available.
-Each row holds the timestamp (UTC and New York local time), the target \texttt{demand\_mwh}, the imputation flag, the split label and the 38 features.
-\Cref{tab:target_stats} shows that the target has a similar distribution in all three splits, with a slightly higher mean in the test period.
+After cleaning and feature engineering, the final dataset contains 69\,000 hours.
+The first two weeks were removed, because the features that look two weeks back are not yet available for them.
+Each row contains the time, the demand to be predicted, a flag for filled hours, the split it belongs to and the 38 features.
+As \cref{tab:target_stats} shows, demand has a similar range and spread in all three splits, with a slightly higher average in the test period.
+Filled hours make up less than 1\% of each split, so leaving them out of training and evaluation hardly reduces the amount of data.
 
 \begin{table}[H]
   \centering
-  \caption{Target (demand, MWh) per split.}
+  \caption{Demand (MWh) in each split.}
   \label{tab:target_stats}
   \begin{tabular}{l r r r r r}
     \toprule
-    \textbf{Split} & \textbf{Mean} & \textbf{Std} & \textbf{Min} & \textbf{Max} & \textbf{Imputed (\%)} \\
+    \textbf{Split} & \textbf{Average} & \textbf{Std.\ dev.} & \textbf{Lowest} & \textbf{Highest} & \textbf{Filled hours (\%)} \\
     \midrule
-    Train      & 5\,634 & 1\,179 & 3\,604 & 10\,830 & 0.04 \\
-    Validation & 5\,657 & 1\,149 & 3\,743 & 10\,244 & 0.08 \\
-    Test       & 5\,770 & 1\,156 & 3\,678 & 10\,825 & 0.68 \\
+    Train      & 5\,634 & 1\,179 & 3\,604 & 10\,830 & 0.01 \\
+    Validation & 5\,657 & 1\,150 & 3\,743 & 10\,244 & 0.03 \\
+    Test       & 5\,770 & 1\,156 & 3\,678 & 10\,825 & 0.65 \\
     \bottomrule
   \end{tabular}
 \end{table}

@@ -1,248 +1,341 @@
 % =====================================================================
 % Chapter 5 - Results and Discussion
 % Owner: <name>
-% Which experiment fills which table: see the checklist at the end of
-% the PDF (sections/zz_experiment_checklist.tex).
 % Baseline numbers come from results/baseline_03/ (03_baselines.ipynb).
 % Under every table/figure: 2-4 sentences on what it shows and why.
 % =====================================================================
 \chapter{Results and Discussion}
 \label{ch:results}
 
-\section{Model Performance Comparison}
+\section{Model Performance}
 \label{sec:comparison}
 
-\subsection{Validation}
+\subsection{Model Selection on the Validation Set}
+
+\Cref{tab:val_results} compares all models on the validation set, which we use to select the final model.
 
 \begin{table}[H]
   \centering
-  \caption{Validation results for 2024 with the selected hyperparameters, 8\,781 observed hours (Experiment E1). Best value per column among operational models in bold.}
+  \caption{Validation results with the selected hyperparameters. The best value per column is in bold.}
   \label{tab:val_results}
-  \begin{tabular}{l r r r r r}
+  \begin{tabular}{l r r r}
     \toprule
-    \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE (\%)} & \textbf{ME} & \textbf{Peak MAE} \\
+    \textbf{Model} & \textbf{MAE (MWh)} & \textbf{RMSE (MWh)} & \textbf{MAPE (\%)} \\
     \midrule
-    Same hour yesterday            & 323.8 & 473.7 & 5.50 & $-0.6$ & 404.0 \\
-    Same hour last week            & 483.1 & 710.2 & 8.03 & $-6.0$ & 569.6 \\
-    Mean of two lags               & 329.6 & 471.0 & 5.52 & $-3.3$ & 402.7 \\
-    \midrule
-    Linear regression              & 265.6 & 371.6 & \textbf{4.54} & $-19.1$ & \textbf{296.4} \\
-    Ridge (calendar + demand)      & 267.1 & 376.1 & 4.56 & $-4.1$ & 304.0 \\
-    Ridge (+ issue-time weather)   & \textbf{265.6} & \textbf{371.5} & \textbf{4.54} & $-18.9$ & 296.4 \\
-    \midrule
-    Random Forest                  & \tbd & \tbd & \tbd & \tbd & \tbd \\
-    LightGBM                       & \tbd & \tbd & \tbd & \tbd & \tbd \\
-    \midrule
-    \textcolor{gray}{Ridge (target-time weather)$^\dagger$} & \textcolor{gray}{184.8} & \textcolor{gray}{240.9} & \textcolor{gray}{3.23} & \textcolor{gray}{$-28.5$} & \textcolor{gray}{195.8} \\
+    Same hour yesterday & 324 & 474 & 5.50 \\
+    Same hour last week & 483 & 710 & 8.03 \\
+    Linear regression   & 266 & 372 & 4.54 \\
+    Ridge               & 266 & 372 & 4.54 \\
+    Random Forest       & 230 & 353 & 3.84 \\
+    LightGBM            & \textbf{228} & \textbf{350} & \textbf{3.79} \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\footnotesize MAE, RMSE, ME and Peak MAE in MWh. $^\dagger$ Conditional diagnostic using weather measured at the target hour; not operational and not ranked.
 \end{table}
 
-\paragraph{Persistence.}
-Among the persistence forecasts, \emph{same hour yesterday} is the strongest on validation, with a MAE of 324~MWh (5.5\%).
-\emph{Same hour last week} is about 50\% worse (483~MWh): a week is long enough for the weather, and hence demand, to change substantially.
-Averaging the two lags reduces RMSE slightly (471 vs.\ 474~MWh) because it dampens the largest misses, but it does not reduce MAE.
+All trained models beat both baselines, and the two tree-based models are clearly more accurate than the linear ones.
+LightGBM and Random Forest differ by less than 2~MWh.
+We select LightGBM as our final model because it has the lowest validation MAE.
 
-\paragraph{Linear models.}
-All three linear models beat every persistence forecast by a clear margin.
-Ridge (+ issue-time weather) reduces MAE by 18.0\% relative to daily persistence and by 45.0\% relative to weekly persistence, and the daily peak MAE drops from 404 to 296~MWh.
-Regularization does not help: with $\alpha=1$, Ridge gives the same result as ordinary linear regression to the first decimal place, and the validation curve is flat for every $\alpha \le 10$ (\cref{fig:tuning_ridge}).
-The training set is large compared with the number of features, so the OLS coefficients are already stable.
-Adding the issue-time weather features lowers MAE by only 1.5~MWh (267.1 $\rightarrow$ 265.6), because yesterday's weather is already largely reflected in yesterday's demand lags.
-
-\paragraph{Value of weather forecasts.}
-The conditional diagnostic shows what is lost by not knowing the target-hour weather: with the weather measured at the target hour, the same linear model reaches a MAE of 185~MWh, 30\% lower than the operational Ridge.
-This gap is an upper bound on the gain from a perfect day-ahead weather forecast and motivates the limitation discussed in \cref{sec:limitations}.
-
-\subsection{Test}
+\subsection{Test Set Results}
 
 \begin{table}[H]
   \centering
-  \caption{Test results, 2025-01-01 to 2026-11-28, 16\,615 observed hours, 108 imputed hours excluded (Experiment E2). Models refit on training + validation. Best value per column in bold.}
+  \caption{Test results (2025-01-01 to 2026-11-28). Errors in MWh; best value per column in bold (for ME, the value closest to zero).}
   \label{tab:test_results}
   \begin{tabular}{l r r r r r r}
     \toprule
-    \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE (\%)} & \textbf{ME} & \textbf{Skill} & \textbf{Peak MAE} \\
+    \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{\shortstack[r]{MAPE\\(\%)}} & \textbf{ME} & \textbf{\shortstack[r]{Improvement\\score}} & \textbf{\shortstack[r]{Peak\\MAE}} \\
     \midrule
-    Same hour yesterday            & 368.5 & 537.4 & 6.15 & $-1.7$  & 0.308 & 428.9 \\
-    Same hour last week            & 532.5 & 795.8 & 8.73 & $3.0$   & 0.000 & 625.8 \\
-    Mean of two lags               & 369.2 & 532.3 & 6.09 & $0.7$   & 0.307 & 426.9 \\
-    \midrule
-    Linear regression              & 306.0 & 435.7 & 5.09 & $-24.4$ & \textbf{0.425} & 343.0 \\
-    Ridge (calendar + demand)      & 314.5 & 447.8 & 5.24 & $-3.8$  & 0.409 & 353.6 \\
-    Ridge (+ issue-time weather)   & \textbf{306.0} & \textbf{435.6} & \textbf{5.09} & $-24.2$ & \textbf{0.425} & \textbf{343.0} \\
-    \midrule
-    Random Forest                  & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
-    LightGBM                       & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    Same hour yesterday & 369 & 537 & 6.15 & $\mathbf{-2}$ & 0.000 & 429 \\
+    Same hour last week & 532 & 796 & 8.73 & 3 & $-0.445$ & 626 \\
+    Linear regression   & 306 & 436 & 5.09 & $-24$ & 0.170 & 343 \\
+    Ridge               & 306 & 436 & 5.09 & $-24$ & 0.170 & 343 \\
+    Random Forest       & \textbf{267} & \textbf{399} & \textbf{4.37} & $-12$ & \textbf{0.275} & \textbf{318} \\
+    LightGBM            & 274 & 407 & 4.44 & $-46$ & 0.257 & 325 \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\footnotesize MAE, RMSE, ME and Peak MAE in MWh. Skill is relative to \emph{same hour last week}.
 \end{table}
 
-The ranking on the test set is the same as on validation (\cref{fig:baseline_comparison}).
-All errors are 10--18\% higher than in 2024, for persistence and linear models alike, which points to a harder test period rather than to overfitting: 2025 and 2026 include long summer heatwaves (\cref{sec:error_analysis}).
-Ridge (+ issue-time weather) improves on daily persistence by 17.0\% in MAE and by 20.0\% in peak MAE, and its skill relative to weekly persistence is 0.425.
-On the test set the weather features matter more than on validation: Ridge (calendar + demand) is 8.6~MWh worse than the weather variant.
-The weather variants under-predict by about 24~MWh on average, while the variant without weather is nearly unbiased ($-3.8$~MWh); because this bias is below 0.5\% of mean demand, it has little effect on MAE.
+\Cref{tab:test_results} shows the results of all models on the test set.
+All four trained models beat both baselines in MAE, RMSE, MAPE and daily peak MAE.
 
-\fig{baseline_comparison.png}{MAE of the persistence forecasts and linear baselines on validation (2024) and test (2025--2026).}{fig:baseline_comparison}{0.8}
+\paragraph{Baselines.}
+\emph{Same hour yesterday} is again the stronger baseline, with an MAE of 369 MWh.
+This is about 30\% lower than that of \emph{same hour last week} (532 MWh), because demand on consecutive days is usually more similar than demand one week apart.
+Both baselines have a mean error close to zero, but this does not make them accurate: they repeat past demand, so their over- and under-predictions largely cancel out over the test period.
 
-\fig{forecast_examples.png}{Predicted vs.\ actual demand for a normal week, a heatwave week and a holiday week (test set).}{fig:forecast_examples}{0.95}
+\paragraph{Linear regression and Ridge.}
+Both linear models reach an MAE of 306 MWh, which is 17\% lower than that of \emph{same hour yesterday}.
+They also reduce the RMSE by 19\% and the daily peak MAE by 20\%, so they improve on the large errors and the peaks as well.
+As on the validation set, the two models are practically identical (\cref{sec:tuning_linear}).
+Even a simple linear combination of our features is thus clearly better than repeating past demand.
+
+\paragraph{Random Forest.}
+Random Forest has the lowest MAE (267 MWh), RMSE, MAPE and daily peak MAE on the test set.
+Its MAE is 28\% lower than that of \emph{same hour yesterday} and 13\% lower than that of the linear models.
+Unlike the linear models, it can represent non-linear effects and interactions between features, which probably explains this advantage.
+It also has the smallest bias of the trained models, with a mean error of $-12$ MWh.
+
+\paragraph{LightGBM.}
+LightGBM follows closely, with an MAE of 274 MWh.
+This is 26\% lower than that of \emph{same hour yesterday} and 11\% lower than that of the linear models, and its RMSE and daily peak MAE are also within about 2\% of those of Random Forest.
+Its main weakness is its bias: with a mean error of $-46$ MWh, it under-predicts demand more than any other model.
+
+\paragraph{Comparison with the validation set.}
+The MAE of every model is higher on the test set than on the validation set (\cref{tab:val_results}).
+It rises by 14\% for \emph{same hour yesterday} and by 10\% for \emph{same hour last week}, which indicates that the test period is harder to forecast in general.
+The increase is similar for the linear models (15\%) and Random Forest (16\%), and largest for LightGBM (20\%).
+The order of the two tree-based models is therefore reversed, but both differences are small: LightGBM is about 1\% better on validation, and Random Forest is about 2\% better on test.
+We therefore consider them to be similarly accurate.
+
+Although Random Forest is slightly more accurate on the test set, we keep LightGBM as our final model.
+The validation set is used to choose the model, and the test set only to measure how well the chosen model performs on unseen data.
+If we also used the test set to choose the model, its test error would no longer be an independent estimate of its accuracy.
 
 \section{Key Findings and Error Analysis}
 \label{sec:error_analysis}
 
-\subsection{Baseline errors by hour and day type}
+The overall metrics show how accurate each model is on average, but not when its errors are large.
+In this section, we therefore analyze the errors of LightGBM, our final model, in more detail.
+We break down its test errors by time of day, type of day, season and weather conditions, and use the other models as a reference.
+All breakdowns use the same test predictions as \cref{tab:test_results}, so no model is retrained.
 
-\fig{baseline_mae_by_hour.png}{Test MAE of the persistence forecasts and linear baselines by New York local hour.}{fig:baseline_mae_hour}{0.85}
+\paragraph{Example of a typical week.}
+\Cref{fig:forecast_normal} illustrates the forecasts in a typical test week.
+LightGBM follows the daily cycle closely, including the timing of the morning rise and of the evening decline.
+The baseline, in contrast, repeats the previous day and therefore misses changes in level between consecutive days.
+This is most visible on Saturday, when the baseline repeats the higher Friday demand and over-predicts by about 700 MWh, whereas LightGBM, informed by the calendar features, stays close to the actual demand.
+LightGBM is not perfect either: it over-predicts the Monday peak by about 500 MWh, and both forecasts under-predict the evening peak on Thursday and Sunday.
 
-\Cref{fig:baseline_mae_hour} shows that every forecast is least accurate in the afternoon, when demand peaks and depends most on temperature.
-Ridge (+ issue-time weather) has its lowest MAE at 06:00 (230~MWh) and its highest at 17:00 (371~MWh).
-Daily persistence is the best forecast during the night (00:00--05:00), where demand repeats almost exactly from one day to the next, but its error doubles during the morning ramp-up (251~MWh at 06:00 vs.\ 426~MWh at 08:00).
-The linear models handle this ramp much better because they know the day of the week and whether the previous day was a working day.
+\begin{figure}[H]
+  \centering
+  % trim cuts the title off the top of the image
+  \includegraphics[width=0.95\textwidth, trim=0 0 0 20bp, clip]{forecast_normal_week.png}
+  \caption{Actual demand, LightGBM and the \emph{same hour yesterday} baseline in a typical test week (8--14 September 2025).}
+  \label{fig:forecast_normal}
+\end{figure}
+
+\subsection{Errors over the Day and the Week}
+
+\Cref{fig:mae_hour} shows the MAE for each hour of the day.
+The error of LightGBM is lowest at night, at about 210 MWh around 5 AM, and highest in the afternoon, at about 335 MWh between 3 PM and 6 PM.
+This pattern follows the level of demand itself: afternoon demand is higher and varies more from day to day, so its errors in MWh are larger as well.
+The \emph{same hour yesterday} baseline shows a different pattern.
+Its error is close to that of LightGBM at night, but it rises sharply between 6 AM and 9 AM and stays high until the evening.
+During working hours, the error of LightGBM is therefore about half that of the baseline, for example 250 against 458 MWh at 9 AM.
+Random Forest follows almost the same curve as LightGBM.
+The linear models have a higher error than both tree-based models at every hour, and between 11 PM and 5 AM they are even less accurate than the baseline.
+
+\fig{mae_by_hour.png}{Test MAE by hour of day (New York local time). The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.}{fig:mae_hour}{0.85}
+
+The sharp rise of the baseline error in the morning is explained by the type of day (\cref{fig:mae_day_type}).
+The baseline performs poorly on Mondays (573 MWh) and Saturdays (523 MWh), because on these days it copies a day of the other type: a weekend day for Monday and a working day for Saturday.
+Since weekdays and weekends differ mainly during working hours, these errors are concentrated in the daytime.
+The error of LightGBM, in contrast, is almost the same on every day of the week, between 246 and 315 MWh.
+The calendar features thus allow the model to adjust the previous day's demand to the type of day it is forecasting.
+
+\fig{mae_by_day_type.png}{Test MAE (MWh) by day of the week, with US federal holidays as a separate group. The lowest value in each column is shown in bold.}{fig:mae_day_type}{0.85}
+
+Federal holidays are more difficult for every forecast, because they occur rarely and each of them has its own demand pattern.
+On holidays, LightGBM reaches an MAE of 312 MWh, which is 14\% higher than its overall MAE, but still 28\% lower than that of \emph{same hour yesterday} (430 MWh).
+It is also the most accurate model on holidays, ahead of Random Forest (324 MWh) and the linear models (355 MWh).
+\Cref{fig:forecast_holiday} shows the example of Thanksgiving 2025.
+On Thanksgiving itself, the baseline repeats the normal Wednesday and strongly over-predicts, whereas LightGBM, informed by the holiday indicator, forecasts a lower demand that is much closer to the actual value.
+On the following Friday, the baseline repeats the low holiday demand and under-predicts.
+LightGBM also under-predicts on this day, but by less: it receives the low Thanksgiving demand as its most important input, while the Friday itself is not marked as a holiday.
+This illustrates the limitation of a holiday calendar that contains only federal holidays (\cref{sec:limitations}).
+
+\fig{forecast_holiday_week.png}{Actual demand, LightGBM and the \emph{same hour yesterday} baseline in the week of Thanksgiving (24--30 November 2025).}{fig:forecast_holiday}{0.95}
+
+\subsection{Consistency across Seasons and Months}
+
+A model can only be considered convincingly better if its advantage holds across the whole test period, and not only on average.
+\Cref{tab:mae_season} shows that LightGBM is more accurate than both baselines and both linear models in every season.
+Its relative improvement over \emph{same hour yesterday} is largest in spring and autumn (33\% and 35\%), and smaller in winter and summer (18\% and 20\%).
+Random Forest has the lowest MAE in winter, summer and autumn, while LightGBM is slightly better in spring.
 
 \begin{table}[H]
   \centering
-  \caption{Test MAE (MWh) of the baselines by day type. Federal holidays form their own group.}
-  \label{tab:baseline_day}
-  \begin{tabular}{l r r r r r r r r}
-    \toprule
-    \textbf{Model} & \textbf{Mon} & \textbf{Tue} & \textbf{Wed} & \textbf{Thu} & \textbf{Fri} & \textbf{Sat} & \textbf{Sun} & \textbf{Hol.} \\
-    \midrule
-    Same hour yesterday           & 573 & \textbf{302} & \textbf{264} & \textbf{332} & 311 & 523 & 278 & 430 \\
-    Same hour last week           & 429 & 542 & 634 & 608 & 542 & 473 & 451 & 733 \\
-    Mean of two lags              & 385 & 366 & 393 & 380 & 371 & 388 & 289 & 442 \\
-    Linear regression             & 319 & 320 & 292 & 341 & \textbf{299} & \textbf{305} & 258 & 355 \\
-    Ridge (calendar + demand)     & 327 & 344 & 289 & 346 & 313 & 320 & \textbf{257} & \textbf{354} \\
-    Ridge (+ issue-time weather)  & \textbf{319} & 320 & 292 & 341 & 299 & 306 & 258 & 355 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\Cref{tab:baseline_day} confirms the weakness of daily persistence on Mondays and Saturdays, when it copies a day of a different type: its MAE there is 523--573~MWh, almost twice that of mid-week days.
-Weekly persistence is better on these two days but much worse otherwise.
-The linear models remove most of this day-type effect, reaching 305--327~MWh on Mondays and Saturdays, close to their average.
-From Tuesday to Thursday daily persistence remains slightly better than the linear models, since consecutive working days are very similar.
-Holidays are still the hardest day type for every model because only 11 federal holidays per year are available to learn from.
-
-\begin{table}[H]
-  \centering
-  \caption{Share of test hours and share of total absolute test error (\%) in three difficult segments.}
-  \label{tab:baseline_concentration}
-  \begin{tabular}{l r r r r}
-    \toprule
-    \textbf{Segment} & \textbf{Hours} & \textbf{Same hour yesterday} & \textbf{Same hour last week} & \textbf{Ridge (+ weather)} \\
-    \midrule
-    Mondays + Saturdays                 & 27.0 & 40.0 & 22.9 & 27.5 \\
-    Holidays                            &  3.0 &  3.5 &  4.2 &  3.5 \\
-    Summer afternoons (Jun--Aug, 12--19h) &  8.8 & 16.6 & 17.6 & 16.6 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\Cref{tab:baseline_concentration} compares the share of hours of each segment with its share of the total absolute error.
-Mondays and Saturdays account for 27\% of the hours but 40\% of the error of daily persistence; for Ridge the two shares are equal, so day-type effects are solved.
-Summer afternoons, in contrast, account for 9\% of the hours but about 17\% of the error of \emph{every} baseline, including Ridge.
-This is the main remaining weakness of the linear models: the response of demand to heat is non-linear and depends on the hour, which an additive linear model cannot represent, and the issue-time weather does not tell the model about a heatwave that starts on the target day.
-These hours are where the non-linear models are expected to gain most.
-
-\subsection{Sensitivity to the treatment of missing history}
-
-Lagged demand values that fall in a gap are filled forward in the main pipeline.
-As a sensitivity check, we replace this rule with a seasonal fill that first uses the valid value 168 hours earlier, keeping all targets, masks and $\alpha$ unchanged.
-The MAE of Ridge (+ issue-time weather) changes by less than 0.1~MWh on validation and decreases by 1.5~MWh (305.95 $\rightarrow$ 304.43) on test; the persistence forecasts change by at most 4.6~MWh.
-The results therefore do not depend on the filling rule, and we keep the forward fill used by the rest of the project.
-
-\subsection{All models}
-\todo{When and where the models fail: seasons, hours, peaks, extreme temperatures, holidays. Is the best model better in most months?}
-
-\begin{table}[H]
-  \centering
-  \caption{Test MAE (MWh) by season (Experiment E3).}
+  \caption{Test MAE (MWh) by season. Winter is December--February, spring March--May, summer June--August and autumn September--November. The lowest value per season is in bold.}
   \label{tab:mae_season}
   \begin{tabular}{l r r r r}
     \toprule
     \textbf{Model} & \textbf{Winter} & \textbf{Spring} & \textbf{Summer} & \textbf{Autumn} \\
     \midrule
-    Same hour last week & \tbd & \tbd & \tbd & \tbd \\
-    Linear regression   & \tbd & \tbd & \tbd & \tbd \\
-    Ridge               & \tbd & \tbd & \tbd & \tbd \\
-    Random Forest       & \tbd & \tbd & \tbd & \tbd \\
-    LightGBM            & \tbd & \tbd & \tbd & \tbd \\
-    \midrule
-    \multicolumn{5}{l}{Test months in which the best model has the lowest MAE: \tbd{} / 23} \\
+    Same hour yesterday & 293 & 287 & 566 & 312 \\
+    Same hour last week & 445 & 340 & 927 & 397 \\
+    Linear regression   & 256 & 226 & 480 & 251 \\
+    Ridge               & 256 & 226 & 480 & 251 \\
+    Random Forest       & \textbf{227} & 195 & \textbf{440} & \textbf{197} \\
+    LightGBM            & 240 & \textbf{192} & 450 & 203 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\Cref{fig:mae_month} gives the same comparison for each of the 23 test months.
+LightGBM has a lower MAE than both baselines in all of them, so its advantage over the baselines does not depend on a few favourable periods.
+The comparison with Random Forest is less clear: Random Forest has the lowest MAE in 14 months and LightGBM in the other 9.
+This supports our conclusion that the two models are similarly accurate.
+The margin over \emph{same hour yesterday} is smallest in January and February 2026, where its MAE (295 and 255 MWh) is only 2\% and 4\% lower than that of the baseline.
+At the same time, the summer months stand out for all forecasts: from June to September, the MAE of LightGBM lies between 346 and 545 MWh, about two to three times its MAE in spring and autumn.
+In summer, demand depends strongly on air-conditioning and therefore on the temperature, which can change considerably from one day to the next.
+
+\fig{mae_by_month.png}{Test MAE (MWh) for each month of the test period. The lowest value in each month is shown in bold.}{fig:mae_month}{0.8}
+
+\subsection{Weather-Driven Errors}
+
+\Cref{tab:mae_conditions} examines the hottest and coldest hours of the test period.
+The hottest 5\% of hours are the most difficult subset: here the MAE of LightGBM rises to 768 MWh, almost three times its overall MAE, and it is only 4\% lower than that of \emph{same hour yesterday}.
+Random Forest does somewhat better on these hours (727 MWh), while the linear models are no better than this baseline.
+The coldest 5\% of hours are the only subset in which LightGBM is less accurate than \emph{same hour yesterday} (417 against 321 MWh).
+The same is true for the other trained models, although their errors are smaller than that of LightGBM.
 
 \begin{table}[H]
   \centering
-  \caption{Test MAE (MWh) of the best model under difficult conditions (Experiment E3).}
+  \caption{Test MAE (MWh) in the hottest and coldest hours. Hottest and coldest hours are defined by the observed temperature at the target hour. The lowest value per row is in bold.}
   \label{tab:mae_conditions}
-  \begin{tabular}{l r r}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{l r r r r r r r}
     \toprule
-    \textbf{Subset} & \textbf{Hours} & \textbf{MAE} \\
+    \textbf{Subset} & \textbf{Hours} & \textbf{\shortstack[r]{Linear\\regr.}} & \textbf{Ridge} & \textbf{\shortstack[r]{Random\\Forest}} & \textbf{\shortstack[r]{Light-\\GBM}} & \textbf{\shortstack[r]{Same hour\\yesterday}} & \textbf{\shortstack[r]{Same hour\\last week}} \\
     \midrule
-    All test hours            & \tbd & \tbd \\
-    Daily peak hours          & \tbd & \tbd \\
-    Hottest 5\% of hours      & \tbd & \tbd \\
-    Coldest 5\% of hours      & \tbd & \tbd \\
-    Holidays                  & \tbd & \tbd \\
+    All test hours            & 16\,615 & 306 & 306 & \textbf{267} & 274 & 369 & 532 \\
+    Hottest 5\% of hours      & 834     & 799 & 799 & \textbf{727} & 768 & 800 & 1\,598 \\
+    Coldest 5\% of hours      & 831     & 368 & 368 & 375 & 417 & \textbf{321} & 522 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\fig{mae_by_hour.png}{Test MAE by hour of day.}{fig:mae_hour}{0.8}
+One likely reason for the large errors in hot weather is a sudden change in temperature.
+Our weather features describe the weather up to the time the forecast is made, 24 hours before the target hour (\cref{sec:feat_weather}).
+When the weather on the target day differs strongly from the weather on the previous day, the model therefore has no information about the change.
+To examine this, we group the test hours by how much the cooling degree-hours (CDH) at the target hour differ from those 24 hours earlier, using the observed temperature.
+This observed value is used only to group the errors and is not available to the model.
+\Cref{fig:mae_cooling} shows that the error of every forecast increases steadily with this change.
+In the 11\,660 hours in which the change is below 1\,$^\circ$C, the MAE of LightGBM is 189 MWh, whereas in the 315 hours in which it exceeds 6\,$^\circ$C, it is 792 MWh.
+LightGBM remains more accurate than the baseline in every group, but its error still increases more than fourfold.
+For changes above 6\,$^\circ$C, it is also the most accurate model, with an MAE of 792 MWh against 873 MWh for Random Forest.
+
+\fig{mae_vs_cooling_change.png}{Test MAE against the absolute change in observed cooling degree-hours between the target hour and the same hour on the previous day, in 1\,$^\circ$C bins. The lines of linear regression and Ridge overlap almost completely, so only Ridge is visible.}{fig:mae_cooling}{0.85}
+
+To estimate how much a weather forecast could help with such changes, we also trained a second version of Ridge, whose weather features are measured at the target hour instead of 24 hours earlier.
+This weather is not yet known when the forecast is made, so this version cannot be used in practice and is not part of our model comparison.
+On the validation set, it reaches an MAE of 185 MWh, which is 30\% lower than that of the original Ridge model (266 MWh, \cref{tab:val_results}).
+Knowing the weather of the target hour would therefore help considerably.
+With a real weather forecast, the gain would probably be smaller, because the forecast itself contains errors.
+
+Besides sudden changes, the model also has difficulty with the highest levels of demand.
+\Cref{fig:pred_actual} compares the forecasts of LightGBM with the actual demand for every test hour.
+Up to about 7\,000 MWh, the points lie close to the diagonal, which means that the forecasts are accurate and unbiased.
+Above about 8\,000 MWh, however, most points lie below the diagonal, and the forecasts never exceed 10\,000 MWh, although the actual demand reaches almost 11\,000 MWh.
+LightGBM therefore systematically under-predicts the highest demand, which occurs only on the hottest summer days.
+
+\fig{pred_vs_actual.png}{Predicted against actual demand of LightGBM for every test hour. Darker cells contain more hours, and points on the dashed diagonal are perfect forecasts.}{fig:pred_actual}{0.6}
+
+\Cref{fig:forecast_heatwave} shows the week of the hottest day of the test period, 24 June 2025.
+In this week, the MAE of LightGBM is 1\,034 MWh, more than three times its overall MAE.
+On the first day of the heatwave, both forecasts are about 1\,500 to 1\,900 MWh too low at the afternoon peak, because the previous day was a Sunday with much lower demand.
+On the following two days, the baseline is close to the actual demand, since the heat persists, but LightGBM still under-predicts the peaks by about 1\,000 to 1\,400 MWh.
+A possible reason is that hours with such extreme demand are rare in the training data.
+With the absolute-error loss, each leaf predicts the median of its training hours, so these few hours have little influence and the forecast stays closer to a typical summer peak.
+When the heatwave ends on 26 June, the situation is reversed: the baseline repeats the previous hot day and over-predicts by more than 2\,000 MWh, whereas LightGBM over-predicts by less.
+In both directions, the errors arise on the days when the weather changes, which is consistent with \cref{fig:mae_cooling}.
+
+\fig{forecast_heatwave_week.png}{Actual demand, LightGBM and the \emph{same hour yesterday} baseline in the week of the hottest day of the test period (23--29 June 2025).}{fig:forecast_heatwave}{0.95}
+
+Finally, \cref{fig:bias} shows the mean error of LightGBM over the test period, smoothed with a 30-day rolling mean.
+It stays within about $\pm 150$ MWh most of the time, but falls to between $-240$ and $-300$ MWh in three periods: June 2025, late January and early February 2026, and late May and early June 2026.
+These periods coincide with the first heat of each summer and the coldest months of the test period, which suggests that the model under-predicts demand when the weather becomes extreme.
+Retraining the model regularly on recent data could reduce this bias.
+
+\fig{bias_over_time.png}{Mean error of LightGBM over the test period, as a 30-day rolling mean. Negative values mean that the model under-predicts demand.}{fig:bias}{0.9}
 
 \section{Feature Importance and Ablation}
 \label{sec:ablation}
-\todo{Answer RQ2: how much does each feature group add? Which single features matter most?}
+
+To answer our second research question, which group of features matters most, we use two complementary methods.
+The ablation study measures how much accuracy each feature group adds, while SHAP values show how strongly the trained model relies on each individual feature.
+
+\subsection{Feature Group Ablation}
+
+In the ablation study, we retrained LightGBM with the same hyperparameters on three nested feature sets and evaluated each of them on the test set (\cref{tab:ablation}).
+Set A contains only the calendar features, set B adds past demand, and set C, the full model, adds the weather features.
 
 \begin{table}[H]
   \centering
-  \caption{Feature-group ablation on the best model with the same hyperparameters, test set (Experiment E4).}
+  \caption{Feature group ablation on LightGBM with the same hyperparameters, test set. MAE and its change from the previous set are in MWh.}
   \label{tab:ablation}
   \begin{tabular}{l l c r r r}
     \toprule
-    \textbf{Set} & \textbf{Feature groups} & \textbf{\#} & \textbf{MAE} & \textbf{MAPE (\%)} & \textbf{$\Delta$MAE} \\
+    \textbf{Set} & \textbf{Feature groups} & \textbf{\#} & \textbf{MAE} & \textbf{MAPE (\%)} \\
     \midrule
-    A & Calendar                         & 12 & \tbd & \tbd & -- \\
-    B & Calendar + past demand           & 24 & \tbd & \tbd & \tbd \\
-    C & Calendar + past demand + weather & 38 & \tbd & \tbd & \tbd \\
+    A & Calendar                         & 12 & 428 & 6.93 \\
+    B & Calendar + past demand           & 24 & 287 & 4.66 \\
+    C & Calendar + past demand + weather & 38 & 274 & 4.44 \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\footnotesize $\Delta$MAE: change in MAE compared with the previous set.
 \end{table}
 
-\fig{shap_summary.png}{SHAP summary plot of the best model on the test set (Experiment E5).}{fig:shap}{0.8}
+With the calendar features alone, LightGBM reaches an MAE of 428 MWh.
+This is better than \emph{same hour last week} (532 MWh), but worse than \emph{same hour yesterday} (369 MWh), so routines alone are not enough to describe the level of demand on a given day.
+Adding past demand reduces the MAE by 140 MWh to 287 MWh, which shows the best improvement.
+Additionally, adding the weather features reduces the MAE by a further 13 MWh.
+The contribution of weather is therefore positive but small.
+A likely reason is that the weather features describe the previous day, not the day being forecast.
+The model already knows the previous day's demand, which was itself affected by the previous day's weather such as on a hot day, demand is already higher because of air-conditioning.
+The weather features therefore add little new information.
+
+\subsection{SHAP Feature Importance}
+
+SHAP values~\citep{shap} explain how the model arrives at each individual forecast.
+The starting point is the average forecast of the model.
+Each feature then receives a SHAP value, which states by how many MWh it moves the forecast up (positive) or down (negative) from this average.
+Adding the SHAP values of all features to the average gives exactly the forecast of the model.
+
+To measure how important a feature is overall, we take the absolute value of its SHAP values and average them over many forecasts.
+The absolute value is needed because positive and negative contributions would otherwise cancel out.
+A feature with a high mean absolute SHAP value therefore changes the forecasts strongly, in either direction.
+We computed the exact SHAP values of the final LightGBM model on a random sample of 3\,000 test hours.
+
+\fig{shap_summary.png}{The 20 most important features of LightGBM by mean absolute SHAP value on 3\,000 random test hours, coloured by feature group.}{fig:shap}{0.8}
+
+\Cref{fig:shap} shows that the demand 24 hours earlier is by far the most important feature, with an average contribution of 582 MWh, more than five times that of any other feature.
+It is followed by the demand one and two weeks earlier, which describe the usual demand on the same day of the week.
+The most important weather feature is the apparent (feels-like) temperature, in fourth place, which combines temperature and humidity.
+It ranks above the plain temperature and the degree-hours, which suggests that humid heat in particular drives air-conditioning demand.
+Among the calendar features, the day of the week matters most, followed by the month and the hour.
 
 \begin{table}[H]
   \centering
-  \caption{Top 15 features by mean absolute SHAP value~\citep{shap} (Experiment E5).}
-  \label{tab:shap_top}
-  \begin{tabular}{r l l r}
+  \caption{Sum of the mean absolute SHAP values per feature group.}
+  \label{tab:shap_groups}
+  \begin{tabular}{l r r}
     \toprule
-    \textbf{Rank} & \textbf{Feature} & \textbf{Group} & \textbf{Mean $|$SHAP$|$ (MWh)} \\
+    \textbf{Feature group} & \textbf{SHAP (MWh)} & \textbf{Share (\%)} \\
     \midrule
-    1  & \tbd & \tbd & \tbd \\
-    2  & \tbd & \tbd & \tbd \\
-    3  & \tbd & \tbd & \tbd \\
-    4  & \tbd & \tbd & \tbd \\
-    5  & \tbd & \tbd & \tbd \\
-    \multicolumn{4}{c}{\textcolor{gray}{\dots\ add rows up to 15 \dots}} \\
+    Past demand & 884 & 61.1 \\
+    Calendar    & 342 & 23.6 \\
+    Weather     & 222 & 15.3 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+Summed per group (\cref{tab:shap_groups}), past demand accounts for 61\% of the total importance, followed by the calendar (24\%) and the weather (15\%).
+Both methods therefore agree that past demand is the most important group.
+However, the share of weather in the SHAP values is much larger than its contribution in the ablation study, where it reduces the MAE by only 5\%.
+The two methods measure different things.
+SHAP shows how much the model uses a feature, whereas the ablation shows how much accuracy is lost without it.
+When the weather features are removed, the model can recover most of their information from past demand, as explained above, and from the calendar, which describes the season.
+In addition, several features describe the same information, such as the three encodings of the day of the week, and SHAP divides the importance among them.
+The importance of a single feature should therefore be interpreted together with that of related features.
 
 \section{Limitations}
 \label{sec:limitations}
 
 \begin{itemize}
-  \item \textbf{No archived weather forecast vintages.} The weather-enabled models use historical weather timestamped at or before the 24-hour-ahead issue time. Availability of those exact archive values at the issue time remains unverified. The conditional diagnostic (\cref{tab:val_results}) suggests that target-hour weather could lower the linear model's MAE by up to 30\%; archived forecasts with issue timestamps would allow a fair evaluation of this gain.
-  \item \textbf{Test period not a fresh holdout.} Earlier versions of the baseline notebook were scored on the test period before the final configuration was frozen. No hyperparameter was chosen on test scores, but the test results are retrospective.
-  \item \textbf{City-wide weather from four points.} Weather is averaged over four locations, so differences within the city, such as between coastal and inland areas, are lost.
-  \item \textbf{No external benchmark.} EIA does not publish a day-ahead forecast for Zone J, so we compare against naive baselines instead of an operational forecast.
-  \item \textbf{Incomplete holiday calendar.} The holiday flag covers only the 11 US federal holidays and misses other low-demand days, such as the day after Thanksgiving.
-  \item \textbf{Unusual training period.} The training data includes the COVID-19 lockdown of 2020, whose demand pattern may not represent normal years.
+  \item \textbf{No weather forecasts.} As shown in \cref{sec:error_analysis}, the model cannot anticipate sudden weather changes. To test fairly how much a weather forecast would help, we would need past forecasts exactly as they were published at the time, and our data does not include them.
+  \item \textbf{Only four weather locations.} We average the weather over four locations to describe the whole city. Differences within the city are lost, for example between the coast and inland areas.
+  \item \textbf{Only federal holidays.} The holiday indicator does not cover other days with unusual demand, such as the Friday after Thanksgiving.
+  \item \textbf{No comparison with a professional forecast.} EIA does not publish a day-ahead demand forecast for New York City (Zone J). We can therefore compare our models only with the naive baselines, and not with a forecast that is used in practice.
 \end{itemize}

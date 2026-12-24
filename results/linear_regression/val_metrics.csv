@@ -1,2 +1,2 @@
 ,MAE,RMSE,MAPE (%),Mean error,Improvement (%),Peak MAE
-Linear regression,265.62,371.55,4.54,-19.09,45.02,296.37
+Linear regression,265.62,371.55,4.54,-19.09,17.97,296.37
